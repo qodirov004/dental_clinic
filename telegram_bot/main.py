@@ -18,7 +18,7 @@ import aiohttp
 
 # Configuration
 TOKEN = getenv("BOT_TOKEN", "8095862986:AAEQZInhYaJjDS17fQ7I0l8XxwoiM3Mtc-0")
-# Default to localhost for testing. In Production, set BACKEND_URL env var.
+# Default to debug localhost, but warn if not set in prod
 BACKEND_URL = getenv("BACKEND_URL", "http://localhost:8000/api") 
 
 # Logging
@@ -40,89 +40,111 @@ class BackendClient:
             await self.session.close()
 
     async def get_system_setting(self, key):
-        session = await self.get_session()
-        async with session.get(f"{self.base_url}/users/settings/{key}/") as resp:
-            if resp.status == 200:
-                data = await resp.json()
-                return data.get('value')
-            return None
+        try:
+            session = await self.get_session()
+            async with session.get(f"{self.base_url}/users/settings/{key}/") as resp:
+                if resp.status == 200:
+                    data = await resp.json()
+                    return data.get('value')
+        except Exception: pass
+        return None
 
     async def get_customer(self, telegram_id=None, phone=None, referral_code=None):
-        session = await self.get_session()
-        params = {}
-        if telegram_id: params['telegram_id'] = telegram_id
-        if phone: params['phone'] = phone
-        if referral_code: params['referral_code'] = referral_code
+        try:
+            session = await self.get_session()
+            params = {}
+            if telegram_id: params['telegram_id'] = telegram_id
+            if phone: params['phone'] = phone
+            if referral_code: params['referral_code'] = referral_code
 
-        async with session.get(f"{self.base_url}/clinic/customers/", params=params) as resp:
-            if resp.status == 200:
-                data = await resp.json()
-                results = data.get('results', data) # Handle pagination if present
-                if results and isinstance(results, list) and len(results) > 0:
-                    return results[0]
-            return None
+            async with session.get(f"{self.base_url}/clinic/customers/", params=params) as resp:
+                if resp.status == 200:
+                    data = await resp.json()
+                    results = data.get('results', data)
+                    if results and isinstance(results, list) and len(results) > 0:
+                        return results[0]
+        except Exception as e:
+            logging.error(f"API Error get_customer: {e}")
+        return None
             
     async def get_customer_by_id(self, customer_id):
-        session = await self.get_session()
-        async with session.get(f"{self.base_url}/clinic/customers/{customer_id}/") as resp:
-            if resp.status == 200:
-                return await resp.json()
-            return None
+        try:
+            session = await self.get_session()
+            async with session.get(f"{self.base_url}/clinic/customers/{customer_id}/") as resp:
+                if resp.status == 200: return await resp.json()
+        except Exception: pass
+        return None
 
     async def create_customer(self, data):
-        session = await self.get_session()
-        async with session.post(f"{self.base_url}/clinic/customers/", json=data) as resp:
-            if resp.status in [200, 201]:
-                return await resp.json()
-            logging.error(f"Failed to create customer: {await resp.text()}")
-            return None
+        try:
+            session = await self.get_session()
+            async with session.post(f"{self.base_url}/clinic/customers/", json=data) as resp:
+                if resp.status in [200, 201]: return await resp.json()
+                error_text = await resp.text()
+                logging.error(f"Customer create failed: {error_text}")
+                return None
+        except Exception as e:
+            logging.error(f"API Error create_customer: {e}")
+        return None
 
     async def update_customer(self, id, data):
-        session = await self.get_session()
-        async with session.patch(f"{self.base_url}/clinic/customers/{id}/", json=data) as resp:
-            return resp.status == 200
+        try:
+            session = await self.get_session()
+            async with session.patch(f"{self.base_url}/clinic/customers/{id}/", json=data) as resp:
+                return resp.status == 200
+        except Exception: return False
 
     async def get_pets(self, customer_id):
-        session = await self.get_session()
-        # API doesn't have ?customer=ID direct filter on pets? 
-        # PetViewSet has filterset_fields = ['species', 'customer']
-        async with session.get(f"{self.base_url}/clinic/pets/", params={'customer': customer_id}) as resp:
-            if resp.status == 200:
-                data = await resp.json()
-                return data.get('results', data)
-            return []
+        try:
+            session = await self.get_session()
+            async with session.get(f"{self.base_url}/clinic/pets/", params={'customer': customer_id}) as resp:
+                if resp.status == 200:
+                    data = await resp.json()
+                    return data.get('results', data)
+        except Exception: pass
+        return []
             
     async def get_pet(self, pet_id):
-        session = await self.get_session()
-        async with session.get(f"{self.base_url}/clinic/pets/{pet_id}/") as resp:
-            if resp.status == 200:
-                return await resp.json()
-            return None
+        try:
+            session = await self.get_session()
+            async with session.get(f"{self.base_url}/clinic/pets/{pet_id}/") as resp:
+                if resp.status == 200: return await resp.json()
+        except Exception: pass
+        return None
 
     async def get_medical_records(self, pet_id):
-        session = await self.get_session()
-        async with session.get(f"{self.base_url}/clinic/medical-records/", params={'pet': pet_id}) as resp:
-            if resp.status == 200:
-                data = await resp.json()
-                return data.get('results', data)
-            return []
+        try:
+            session = await self.get_session()
+            async with session.get(f"{self.base_url}/clinic/medical-records/", params={'pet': pet_id}) as resp:
+                if resp.status == 200:
+                    data = await resp.json()
+                    return data.get('results', data)
+        except Exception: pass
+        return []
 
     async def create_visit(self, data):
-        session = await self.get_session()
-        async with session.post(f"{self.base_url}/clinic/visits/", json=data) as resp:
-            return resp.status in [200, 201]
+        try:
+            session = await self.get_session()
+            async with session.post(f"{self.base_url}/clinic/visits/", json=data) as resp:
+                return resp.status in [200, 201]
+        except Exception: return False
 
     async def get_order(self, order_id):
-        session = await self.get_session()
-        async with session.get(f"{self.base_url}/shop/orders/{order_id}/") as resp:
-            if resp.status == 200:
-                return await resp.json()
-            return None
+        try:
+            session = await self.get_session()
+            async with session.get(f"{self.base_url}/shop/orders/{order_id}/") as resp:
+                if resp.status == 200: return await resp.json()
+        except Exception: pass
+        return None
 
     async def update_order(self, order_id, data):
-        session = await self.get_session()
-        async with session.patch(f"{self.base_url}/shop/orders/{order_id}/", json=data) as resp:
-            return resp.status == 200
+        try:
+            session = await self.get_session()
+            async with session.patch(f"{self.base_url}/shop/orders/{order_id}/", json=data) as resp:
+                if resp.status == 200: return await resp.json() 
+                return resp.status == 200
+        except Exception: pass
+        return False
 
 client = BackendClient(BACKEND_URL)
 
@@ -147,7 +169,7 @@ dp = Dispatcher(storage=MemoryStorage())
 # --- Keyboards ---
 def main_menu(webapp_url=None):
     if not webapp_url:
-        webapp_url = "https://google.com" # Fallback
+        webapp_url = "https://vetakhirovapp.vercel.app"
     return ReplyKeyboardMarkup(
         keyboard=[
             [KeyboardButton(text="🐾 Mening hayvonlarim"), KeyboardButton(text="🛍 Mening buyurtmalarim")],
@@ -160,7 +182,7 @@ def main_menu(webapp_url=None):
 
 def guest_menu(webapp_url=None):
     if not webapp_url:
-        webapp_url = "https://google.com"
+        webapp_url = "https://vetakhirovapp.vercel.app"
     return ReplyKeyboardMarkup(
         keyboard=[
             [KeyboardButton(text="📝 Ro'yxatdan o'tish")],
@@ -272,7 +294,6 @@ async def registration_contact_handler(message: Message, state: FSMContext):
     if new_customer:
         # Spin Logic (Simplified)
         if referrer_id:
-            # Need to get referrer again to update spins
             referrer = await client.get_customer_by_id(referrer_id)
             if referrer:
                 current_spins = referrer.get('spins', 0)
@@ -285,11 +306,98 @@ async def registration_contact_handler(message: Message, state: FSMContext):
                          )
                     except Exception: pass
 
-        webapp_url = await client.get_system_setting('webapp_url')
+        webapp_url = await client.get_system_setting('webapp_url') or "https://vetakhirovapp.vercel.app"
         await message.answer("✅ Siz muvaffaqiyatli ro'yxatdan o'tdingiz!", reply_markup=main_menu(webapp_url))
         await state.clear()
     else:
-        await message.answer("Xatolik yuz berdi. Iltimos keyinroq urinib ko'ring.")
+        # Better error message
+        await message.answer(
+            f"❌ Ro'yxatdan o'tishda xatolik yuz berdi.\n"
+            f"Sababi: Backend bilan bog'lanishda muammo bo'lishi mumkin.\n"
+            f"Url: {BACKEND_URL}"
+        )
+
+# --- Booking Logic (New) ---
+@dp.message(F.text == "🏥 Qabulga yozilish")
+async def booking_start_handler(message: Message, state: FSMContext):
+    telegram_id = str(message.from_user.id)
+    customer = await client.get_customer(telegram_id=telegram_id)
+    if not customer:
+        await message.answer("Iltimos, avval ro'yxatdan o'ting", reply_markup=guest_menu())
+        return
+
+    pets = await client.get_pets(customer['id'])
+    if not pets:
+        await message.answer("Sizda ro'yxatga olingan hayvonlar yo'q. Qabulga yozilish uchun avval klinikaga tashrif buyuring yoki adminga bog'laning.")
+        return
+
+    kb = ReplyKeyboardMarkup(keyboard=[[KeyboardButton(text=p['name'])] for p in pets], resize_keyboard=True)
+    await state.set_state(BookingState.selecting_pet)
+    await message.answer("Qaysi hayvon uchun qabulga yozilmoqchisiz?", reply_markup=kb)
+
+@dp.message(BookingState.selecting_pet)
+async def booking_pet_selected(message: Message, state: FSMContext):
+    pet_name = message.text
+    telegram_id = str(message.from_user.id)
+    customer = await client.get_customer(telegram_id=telegram_id)
+    pets = await client.get_pets(customer['id'])
+    
+    selected_pet = next((p for p in pets if p['name'] == pet_name), None)
+    if not selected_pet:
+        await message.answer("Bunday hayvon topilmadi. Qaytadan tanlang.")
+        return
+
+    await state.update_data(selected_pet_id=selected_pet['id'])
+    await state.set_state(BookingState.selecting_purpose)
+    
+    reasons = [
+        [KeyboardButton(text="Ko'rik"), KeyboardButton(text="Emlash")],
+        [KeyboardButton(text="Davolash"), KeyboardButton(text="Maslahat")]
+    ]
+    await message.answer("Tashrif maqsadi nima?", reply_markup=ReplyKeyboardMarkup(keyboard=reasons, resize_keyboard=True))
+
+@dp.message(BookingState.selecting_purpose)
+async def booking_purpose_selected(message: Message, state: FSMContext):
+    purpose = message.text
+    data = await state.get_data()
+    pet_id = data.get('selected_pet_id')
+    
+    # Create Visit via API (Status: WAITING)
+    success = await client.create_visit({
+        "pet": pet_id,
+        "purpose": purpose,
+        "status": "WAITING", # or appropriate status
+        "arrived_at": (datetime.now() + timedelta(days=1)).isoformat()
+    })
+    
+    webapp_url = await client.get_system_setting('webapp_url') or "https://vetakhirovapp.vercel.app"
+    if success:
+        await message.answer("✅ Qabulga so'rov yuborildi! Tez orada siz bilan bog'lanamiz.", reply_markup=main_menu(webapp_url))
+        
+        # Notify Admin
+        admin_id = await client.get_system_setting('admin_telegram_id')
+        if admin_id:
+            await message.bot.send_message(
+                admin_id, 
+                f"📝 <b>Yangi Qabul So'rovi!</b>\n\n👤 Mijoz: {message.from_user.full_name}\n📌 Maqsad: {purpose}"
+            )
+    else:
+        await message.answer("Xatolik yuz berdi.", reply_markup=main_menu(webapp_url))
+    await state.clear()
+
+@dp.message(F.text == "💉 Vaksinalar")
+async def vaccines_handler(message: Message):
+    await message.answer("Vaksina jadvali tez orada qo'shiladi.")
+
+@dp.message(F.text == "📞 Bog'lanish")
+async def contact_info_handler(message: Message):
+    await message.answer(
+        "📞 <b>Vettakhirov Klinikasi</b>\n\n"
+        "Tel: +998 90 123 45 67\n"
+        "Manzil: Toshkent sh., Chilonzor tumani...\n"
+        "Ish vaqti: 09:00 - 18:00",
+        parse_mode="HTML"
+    )
 
 # --- Pet Logic ---
 @dp.message(F.text == "🐾 Mening hayvonlarim")
@@ -297,8 +405,8 @@ async def my_pets_handler(message: Message):
     telegram_id = str(message.from_user.id)
     customer = await client.get_customer(telegram_id=telegram_id)
     
+    webapp_url = await client.get_system_setting('webapp_url') or "https://vetakhirovapp.vercel.app"
     if not customer:
-        webapp_url = await client.get_system_setting('webapp_url')
         await message.answer("Iltimos, avval ro'yxatdan o'ting", reply_markup=guest_menu(webapp_url))
         return
 
@@ -307,7 +415,7 @@ async def my_pets_handler(message: Message):
         await message.answer("Sizda ro'yxatga olingan hayvonlar yo'q.")
     else:
         for pet in pets:
-            response = f"🐶 <b>{pet['name']}</b> ({pet['species']})\nℹ️ Zoti: {pet.get('breed')}\n🎂 Yoshi: {pet.get('age')} yosh\n\n"
+            response = f"🐶 <b>{pet['name']}</b> ({pet['species']})\nℹ️ Zoti: {pet.get('breed', '-')}\n🎂 Yoshi: {pet.get('age', '-')} yosh\n\n"
             kb = InlineKeyboardMarkup(inline_keyboard=[
                 [InlineKeyboardButton(text="📜 Tibbiy tarix", callback_data=f"history_{pet['id']}")]
             ])
@@ -346,9 +454,17 @@ async def web_app_data_handler(message: Message, state: FSMContext):
                 await message.answer("❌ Buyurtma topilmadi.")
                 return
 
-            # Receipt Generation (Simplified for Text)
-            receipt = f"🧾 <b>Buyurtma #{order_id}</b>\n\n"
-            receipt += f"💰 Jami: {order['total_price']} UZS\n"
+            # Rich Receipt logic
+            receipt = f"🧾 <b>Buyurtma cheki #{order_id}</b>\n\n"
+            items = order.get('items', [])
+            for item in items:
+                receipt += f"• {item['product_name']}\n  {item['quantity']} x {item['price']:,} = {float(item['price'])*item['quantity']:,} so'm\n"
+            
+            delivery_fee = float(order.get('delivery_fee') or 0)
+            if delivery_fee > 0:
+                receipt += f"\n🚚 Dastavka: {delivery_fee:,} so'm"
+                
+            receipt += f"\n\n💰 <b>Jami: {float(order['total_price']):,} UZS</b>\n"
             
             await message.answer(receipt, parse_mode="HTML")
 
@@ -394,6 +510,44 @@ async def location_handler(message: Message, state: FSMContext):
     await state.set_state(OrderState.selecting_payment_method)
     await message.answer("To'lov turini tanlang:", reply_markup=payment_method_keyboard())
 
+async def notify_admin_about_order(bot, order_id, payment_method, photo_id=None, backend_url=None):
+    try:
+        # Re-fetch order to get updated details
+        order = await client.get_order(order_id)
+        if not order: return
+
+        admin_id = await client.get_system_setting('admin_telegram_id')
+        if not admin_id: return
+
+        items_text = ""
+        for item in order.get('items', []):
+            items_text += f"▫️ {item['product_name']} ({item['quantity']} dona)\n"
+
+        msg_text = (
+            f"🚨 <b>Yangi Buyurtma! #{order_id}</b>\n"
+            f"👤 Mijoz: {order.get('customer_name')}\n"
+            f"📞 Tel: {order.get('customer_phone') or 'Noma\'lum'}\n"
+            f"💰 Jami: {float(order['total_price']):,} so'm\n"
+            f"💳 To'lov: {payment_method}\n\n"
+            f"📦 <b>Mahsulotlar:</b>\n{items_text}\n"
+            f"📍 Lokatsiya pastda."
+        )
+
+        kb = InlineKeyboardMarkup(inline_keyboard=[[
+            InlineKeyboardButton(text="✅ Tasdiqlash", callback_data=f"approve_order_{order_id}")
+        ]])
+
+        if photo_id:
+            await bot.send_photo(admin_id, photo_id, caption=msg_text, reply_markup=kb, parse_mode="HTML")
+        else:
+            await bot.send_message(admin_id, msg_text, reply_markup=kb, parse_mode="HTML")
+        
+        if order.get('latitude'):
+            await bot.send_location(admin_id, order['latitude'], order['longitude'])
+
+    except Exception as e:
+        logging.error(f"Notify Admin Error: {e}")
+
 @dp.message(OrderState.selecting_payment_method)
 async def payment_method_handler(message: Message, state: FSMContext):
     data = await state.get_data()
@@ -401,14 +555,14 @@ async def payment_method_handler(message: Message, state: FSMContext):
     
     if message.text == "💵 Naqd pul":
         await client.update_order(order_id, {"payment_method": "CASH", "status": "new"})
-        webapp_url = await client.get_system_setting('webapp_url')
-        await message.answer("✅ Buyurtma qabul qilindi!", reply_markup=main_menu(webapp_url))
+        webapp_url = await client.get_system_setting('webapp_url') or "https://vetakhirovapp.vercel.app"
+        await message.answer(
+            "✅ <b>Buyurtmangiz qabul qilindi!</b>\nAdmin tasdiqlashini kuting.", 
+            reply_markup=main_menu(webapp_url), 
+            parse_mode="HTML"
+        )
         await state.clear()
-        
-        # Notify Admin
-        admin_id = await client.get_system_setting('admin_telegram_id')
-        if admin_id:
-            await message.bot.send_message(admin_id, f"🚨 Yangi Buyurtma #{order_id} (Naqd Pul)")
+        await notify_admin_about_order(message.bot, order_id, "Naqd Pul")
             
     elif message.text == "💳 Karta orqali":
         await client.update_order(order_id, {"payment_method": "CARD"})
@@ -420,14 +574,45 @@ async def payment_proof_handler(message: Message, state: FSMContext):
     data = await state.get_data()
     order_id = data.get('order_id')
     
-    webapp_url = await client.get_system_setting('webapp_url')
+    webapp_url = await client.get_system_setting('webapp_url') or "https://vetakhirovapp.vercel.app"
     await message.answer("✅ Chek qabul qilindi! Admin tasdiqlashini kuting.", reply_markup=main_menu(webapp_url))
     await state.clear()
     
-    admin_id = await client.get_system_setting('admin_telegram_id')
-    if admin_id:
-        await message.bot.send_photo(admin_id, message.photo[-1].file_id, caption=f"🚨 Buyurtma #{order_id} To'lov Cheki")
+    await notify_admin_about_order(message.bot, order_id, "Karta (Chek bilan)", message.photo[-1].file_id)
 
+@dp.callback_query(F.data.startswith("approve_order_"))
+async def approve_order_callback(callback: CallbackQuery):
+    order_id = callback.data.split("_")[2]
+    
+    # Update Status via API
+    # Assuming backend has status 'PREPARING' or 'confirmed'
+    success = await client.update_order(order_id, {"status": "PREPARING"})
+    
+    if success:
+        await callback.answer("✅ Buyurtma tasdiqlandi!")
+        await callback.message.edit_reply_markup(reply_markup=None)
+        await callback.message.reply("✅ Tasdiqlandi.")
+        
+        # Notify User (Need to get updated order to have customer ID but client doesn't store session)
+        # We can try to get order again
+        order = await client.get_order(order_id)
+        if order:
+            customer_id = order.get('customer')
+            if customer_id:
+                # Need customer details including TG ID. 
+                # Order API usually returns customer detail OR just ID. 
+                # If just ID, fetch customer
+                if isinstance(customer_id, int):
+                    customer = await client.get_customer_by_id(customer_id)
+                    if customer and customer.get('telegram_id'):
+                        try:
+                            await callback.bot.send_message(
+                                customer['telegram_id'],
+                                f"✅ <b>Buyurtmangiz #{order_id} tasdiqlandi!</b>\nTez orada yetkazamiz."
+                            )
+                        except: pass
+    else:
+        await callback.answer("Xatolik yuz berdi", show_alert=True)
 
 async def main() -> None:
     bot = Bot(token=TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
