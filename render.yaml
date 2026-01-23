@@ -3,6 +3,7 @@ services:
   - type: web
     name: vettakhirov-backend
     runtime: python
+    rootDir: backend
     buildCommand: "./build.sh"
     startCommand: "gunicorn config.wsgi:application"
     envVars:
@@ -25,6 +26,7 @@ services:
   - type: worker
     name: vettakhirov-bot
     runtime: python
+    rootDir: backend
     buildCommand: "pip install -r requirements.txt"
     startCommand: "python bot/main.py"
     envVars:
