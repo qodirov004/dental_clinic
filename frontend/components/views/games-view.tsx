@@ -387,7 +387,7 @@ const GamesView = () => {
                     </div>
                 )}
             </div>
-        </div >
+        </div>
     );
 };
 
