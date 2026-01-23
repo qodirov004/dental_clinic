@@ -18,6 +18,7 @@ class CustomerViewSet(viewsets.ModelViewSet):
     queryset = Customer.objects.all().order_by('-created_at')
     serializer_class = CustomerSerializer
     search_fields = ['name', 'phone']
+    filterset_fields = ['phone', 'telegram_id', 'referral_code']
 
     @action(detail=False, methods=['get'])
     def stats(self, request):
