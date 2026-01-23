@@ -119,6 +119,17 @@ export interface Prescription {
   items: PrescriptionItem[];
 }
 
+export interface Product {
+  id: number
+  name: string
+  price: string
+  description: string
+  image: string | null
+  stock: number
+  category: string
+  discount_percent: number
+}
+
 export interface PrescriptionItem {
   id: number;
   drug_name: string;

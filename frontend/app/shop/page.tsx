@@ -4,30 +4,14 @@ import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { ShoppingCart, Plus, Minus } from "lucide-react"
+import { ShoppingCart, Plus, Minus, RefreshCw } from "lucide-react"
 import { toast } from "sonner"
-
-// Define Product type interface 
-interface Product {
-    id: number
-    name: string
-    price: string
-    description: string
-    image: string | null
-    stock: number
-    category: string
-}
-
-// Mock data until API is connected
-const mockProducts: Product[] = [
-    { id: 1, name: "Premium Dog Food", price: "150000", description: "High quality food for adult dogs", image: null, stock: 10, category: "FOOD" },
-    { id: 2, name: "Cat Vitamins", price: "45000", description: "Essential vitamins for cats", image: null, stock: 20, category: "VITAMINS" },
-    { id: 3, name: "Dog Leash", price: "80000", description: "Durable leather leash", image: null, stock: 5, category: "ACCESSORIES" },
-]
+import type { Product } from "@/lib/types"
 
 export default function ShopPage() {
     const [cart, setCart] = useState<{ [key: number]: number }>({})
     const [products, setProducts] = useState<Product[]>([])
+    const [loading, setLoading] = useState(true)
 
     useEffect(() => {
         fetchProducts()
@@ -40,6 +24,7 @@ export default function ShopPage() {
     }, [])
 
     const fetchProducts = async () => {
+        setLoading(true)
         try {
             const { ShopAPI } = await import("@/services/api")
             const res = await ShopAPI.getProducts()
@@ -47,6 +32,8 @@ export default function ShopPage() {
         } catch (error) {
             console.error("Failed to fetch products", error)
             toast.error("Mahsulotlarni yuklashda xatolik")
+        } finally {
+            setLoading(false)
         }
     }
 
@@ -105,6 +92,26 @@ export default function ShopPage() {
         const product = products.find(p => p.id === Number(id))
         return sum + (product ? Number(product.price) * qty : 0)
     }, 0)
+
+    if (loading) {
+        return (
+            <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-4"></div>
+                <p className="text-muted-foreground">Yuklanmoqda...</p>
+            </div>
+        )
+    }
+
+    if (products.length === 0 && !loading) {
+        return (
+            <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4 text-center">
+                <p className="text-muted-foreground mb-4">Mahsulotlar topilmadi yoki yuklashda xatolik.</p>
+                <Button onClick={fetchProducts} variant="outline" className="gap-2">
+                    <RefreshCw className="w-4 h-4" /> Qayta yuklash
+                </Button>
+            </div>
+        )
+    }
 
     return (
         <div className="min-h-screen bg-gray-50 pb-20">
