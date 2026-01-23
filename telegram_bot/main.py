@@ -147,6 +147,16 @@ class BackendClient:
         except Exception: pass
         return False
 
+    async def get_orders(self, customer_id):
+        try:
+            session = await self.get_session()
+            async with session.get(f"{self.base_url}/shop/orders/", params={'customer': customer_id}) as resp:
+                if resp.status == 200:
+                    data = await resp.json()
+                    return data.get('results', data)
+        except Exception: pass
+        return []
+
 client = BackendClient(BACKEND_URL)
 
 # States
@@ -164,6 +174,10 @@ class OrderState(StatesGroup):
 
 class RegistrationState(StatesGroup):
     waiting_for_contact = State()
+
+class ChatState(StatesGroup):
+    waiting_for_message = State()
+    waiting_for_admin_reply = State()
 
 dp = Dispatcher(storage=MemoryStorage())
 
@@ -388,17 +402,147 @@ async def booking_purpose_selected(message: Message, state: FSMContext):
 
 @dp.message(F.text == "💉 Vaksinalar")
 async def vaccines_handler(message: Message):
-    await message.answer("Vaksina jadvali tez orada qo'shiladi.")
+    telegram_id = str(message.from_user.id)
+    customer = await client.get_customer(telegram_id=telegram_id)
+    
+    if not customer:
+        await message.answer("Iltimos, avval ro'yxatdan o'ting", reply_markup=guest_menu())
+        return
+
+    pets = await client.get_pets(customer['id'])
+    if not pets:
+        await message.answer("Sizda ro'yxatga olingan hayvonlar yo'q.")
+        return
+
+    has_info = False
+    msg = ""
+    for pet in pets:
+        # API should ideally return vaccines inside pet object or separate endpoint
+        # The PetSerializer in backend includes 'vaccines'
+        if 'vaccines' in pet and pet['vaccines']:
+            has_info = True
+            msg += f"<b>{pet['name']} uchun vaksinalar:</b>\n"
+            for vac in pet['vaccines']:
+                date_str = vac.get('next_date', 'Noma\'lum')
+                msg += f"- {vac.get('vaccine_name')}: {date_str} (Keyingi)\n"
+            msg += "\n"
+    
+    if has_info:
+        await message.answer(msg, parse_mode="HTML")
+    else:
+        await message.answer("Hozircha vaksina ma'lumotlari mavjud emas.")
+
+@dp.message(F.text == "🛍 Mening buyurtmalarim")
+async def my_orders_handler(message: Message):
+    telegram_id = str(message.from_user.id)
+    customer = await client.get_customer(telegram_id=telegram_id)
+    
+    if not customer:
+        await message.answer("Buyurtmalarni ko'rish uchun avval ro'yxatdan o'ting.")
+        return
+
+    orders = await client.get_orders(customer['id'])
+    if not orders:
+        await message.answer("📭 Sizda hali buyurtmalar yo'q.")
+        return
+        
+    text = "🛍 <b>Oxirgi buyurtmalaringiz:</b>\n\n"
+    for order in orders[:5]:
+        status_map = {
+            'NEW': '🆕 Yangi',
+            'PREPARING': '👨🍳 Tayyorlanmoqda',
+            'ON_WAY': '🚚 Yo\'lda',
+            'DELIVERED': '✅ Yetkazildi',
+            'CANCELLED': '❌ Bekor qilindi'
+        }
+        status = status_map.get(order.get('status'), order.get('status'))
+        created_at = order.get('created_at', '')[:10]
+        text += f"🆔 <b>Order #{order['id']}</b>\n"
+        text += f"📅 Sana: {created_at}\n"
+        text += f"💰 Summa: {float(order['total_price']):,} so'm\n"
+        text += f"📊 Holat: {status}\n\n"
+        
+    await message.answer(text, parse_mode="HTML")
 
 @dp.message(F.text == "📞 Bog'lanish")
 async def contact_info_handler(message: Message):
-    await message.answer(
-        "📞 <b>Vettakhirov Klinikasi</b>\n\n"
-        "Tel: +998 90 123 45 67\n"
-        "Manzil: Toshkent sh., Chilonzor tumani...\n"
-        "Ish vaqti: 09:00 - 18:00",
-        parse_mode="HTML"
+    text = (
+        "📞 <b>Biz bilan bog'lanish:</b>\n\n"
+        "📍 Manzil: Toshkent sh., Mirzo Ulug'bek tumani\n"
+        "☎️ Telefon: +998 90 123 45 67\n"
+        "🌐 Sayt: vet-clinic.uz\n\n"
+        "Bot orqali xabar yozishingiz ham mumkin. Savolingiz bo'lsa, quyidagi tugmani bosing:"
     )
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="💬 Admin bilan bog'lanish", callback_data="chat_admin")]
+    ])
+    await message.answer(text, reply_markup=kb, parse_mode="HTML")
+
+@dp.callback_query(F.data == "chat_admin")
+async def chat_admin_start(callback: CallbackQuery, state: FSMContext):
+    await state.set_state(ChatState.waiting_for_message)
+    await callback.message.answer("⌨️ Savolingizni yoki xabaringizni yozib yuboring. Shifokorlarimiz sizga tez orada javob qaytarishadi.")
+    await callback.answer()
+
+@dp.message(ChatState.waiting_for_message)
+async def chat_admin_message(message: Message, state: FSMContext):
+    admin_id = await client.get_system_setting('admin_telegram_id')
+    
+    if not admin_id:
+        await message.answer("Uzr, admin bilan bog'lanishda xatolik. Iltimos telefon qiling.")
+        await state.clear()
+        return
+
+    # Forward to admin
+    try:
+        from_user = message.from_user.full_name
+        user_id = message.from_user.id
+        
+        admin_msg = (
+            f"🆘 <b>Yangi xabar!</b>\n\n"
+            f"👤 Mijoz: {from_user} (ID: {user_id})\n"
+            f"💬 Xabar: {message.text}"
+        )
+        
+        kb = InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text="✍️ Javob berish", callback_data=f"reply_to_{user_id}")]
+        ])
+        
+        await message.bot.send_message(chat_id=admin_id, text=admin_msg, reply_markup=kb, parse_mode="HTML")
+        webapp_url = await client.get_system_setting('webapp_url')
+        await message.answer("✅ Xabaringiz yuborildi. Tez orada javob qaytaramiz! 😊", reply_markup=main_menu(webapp_url))
+        await state.clear()
+    except Exception as e:
+        logging.error(f"Support chat error: {e}")
+        await message.answer("Xatolik yuz berdi. Iltimos, keyinroq urinib ko'ring.")
+
+@dp.callback_query(F.data.startswith("reply_to_"))
+async def admin_reply_start(callback: CallbackQuery, state: FSMContext):
+    try:
+        user_id = callback.data.split("_")[2]
+        await state.update_data(reply_to_user_id=user_id)
+        await state.set_state(ChatState.waiting_for_admin_reply)
+        await callback.message.answer(f"⌨️ ID {user_id} li mijozga javobingizni yozing:")
+        await callback.answer()
+    except Exception as e:
+        await callback.answer(f"Xatolik: {e}")
+
+@dp.message(ChatState.waiting_for_admin_reply)
+async def admin_reply_send(message: Message, state: FSMContext):
+    data = await state.get_data()
+    user_id = data.get('reply_to_user_id')
+    
+    try:
+        await message.bot.send_message(
+            chat_id=user_id,
+            text=f"💬 <b>Admin javobi:</b>\n\n{message.text}",
+            parse_mode="HTML"
+        )
+        await message.answer("✅ Javobingiz yuborildi.")
+        await state.clear()
+    except Exception as e:
+        logging.error(f"Admin reply error: {e}")
+        await message.answer(f"❌ Xabar yuborishda xatolik: {e}")
 
 # --- Pet Logic ---
 @dp.message(F.text == "🐾 Mening hayvonlarim")
