@@ -1,0 +1,155 @@
+"use client"
+
+import { useState } from "react"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { ClinicAPI } from "@/services/api"
+import { toast } from "sonner"
+import { PDFPreviewModal } from "./pdf-preview-modal"
+
+interface CompleteVisitDialogProps {
+    open: boolean
+    onOpenChange: (open: boolean) => void
+    visitId: number
+    onSuccess: () => void
+}
+
+export function CompleteVisitDialog(props: CompleteVisitDialogProps) {
+    const [loading, setLoading] = useState(false)
+    const [previewOpen, setPreviewOpen] = useState(false)
+    const [pdfUrl, setPdfUrl] = useState<string | null>(null)
+    const [formData, setFormData] = useState({
+        diagnosis: "",
+        treatment_notes: "",
+        follow_up_date: "",
+        total_amount: ""
+    })
+
+    const handleFetchReceipt = async (id: number) => {
+        try {
+            const res = await ClinicAPI.downloadVisitReceipt(id.toString())
+            const blob = new Blob([res.data], { type: 'application/pdf' });
+            const url = window.URL.createObjectURL(blob);
+            setPdfUrl(url)
+            setPreviewOpen(true)
+        } catch (e) {
+            console.error(e)
+            toast.error("Chekni yuklashda xatolik")
+        }
+    }
+
+    const { open, onOpenChange, visitId, onSuccess } = props;
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        setLoading(true)
+        try {
+            const updateData = {
+                status: "COMPLETED",
+                diagnosis: formData.diagnosis,
+                treatment_notes: formData.treatment_notes,
+                follow_up_date: formData.follow_up_date || null,
+                total_amount: formData.total_amount
+            }
+
+            // Call complete endpoint
+            await ClinicAPI.completeVisit(visitId.toString(), updateData)
+
+            toast.success("Qabul yakunlandi va mijozga Telegram orqali yuborildi")
+
+            // Show preview
+            await handleFetchReceipt(visitId)
+
+            onSuccess()
+            // We don't close the main dialog yet because we want to see the preview
+            // Or we close main and open preview. Let's close main.
+            onOpenChange(false)
+        } catch (error) {
+            console.error(error)
+            toast.error("Xatolik yuz berdi")
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    return (
+        <>
+            <Dialog open={open} onOpenChange={onOpenChange}>
+                <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                        <DialogTitle>Qabulni Yakunlash</DialogTitle>
+                        <DialogDescription>
+                            Tashxis va davolash choralarini kiriting.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <form onSubmit={handleSubmit} className="space-y-4 pt-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="diagnosis">Tashxis (Diagnosis)</Label>
+                            <Textarea
+                                id="diagnosis"
+                                placeholder="Asosiy tashxisni yozing..."
+                                value={formData.diagnosis}
+                                onChange={(e) => setFormData({ ...formData, diagnosis: e.target.value })}
+                                required
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="notes">Davolash choralari (Treatment Notes)</Label>
+                            <Textarea
+                                id="notes"
+                                placeholder="Nimalar qilinganini yozing..."
+                                value={formData.treatment_notes}
+                                onChange={(e) => setFormData({ ...formData, treatment_notes: e.target.value })}
+                                required
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="total_amount">Xizmat Narxi (UZS)</Label>
+                            <Input
+                                id="total_amount"
+                                type="number"
+                                placeholder="0"
+                                value={formData.total_amount}
+                                onChange={(e) => setFormData({ ...formData, total_amount: e.target.value })}
+                                required
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="follow_up">Keyingi kelish sanasi (Follow-up)</Label>
+                            <Input
+                                id="follow_up"
+                                type="date"
+                                value={formData.follow_up_date}
+                                onChange={(e) => setFormData({ ...formData, follow_up_date: e.target.value })}
+                            />
+                            <p className="text-[10px] text-muted-foreground italic">
+                                * Bu sanada mijozga bot orqali avtomatik eslatma boradi.
+                            </p>
+                        </div>
+                        <DialogFooter>
+                            <Button type="submit" disabled={loading} className="w-full bg-green-600 hover:bg-green-700">
+                                {loading ? "Saqlanmoqda..." : "Tasdiqlash va Yakunlash"}
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
+            <PDFPreviewModal
+                open={previewOpen}
+                onOpenChange={(v) => {
+                    setPreviewOpen(v)
+                    if (!v && pdfUrl) {
+                        window.URL.revokeObjectURL(pdfUrl)
+                        setPdfUrl(null)
+                    }
+                }}
+                pdfUrl={pdfUrl}
+            />
+        </>
+    )
+}
+
