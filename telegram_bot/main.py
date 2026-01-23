@@ -208,7 +208,7 @@ async def command_start_handler(message: Message, command: CommandStart, state: 
     telegram_id = str(message.from_user.id)
     args = command.args
     
-    webapp_url = await client.get_system_setting('webapp_url') or "https://vettakhirov.vercel.app"
+    webapp_url = await client.get_system_setting('webapp_url') or "https://vetakhirovapp.vercel.app"
     
     referrer = None
     if args:
