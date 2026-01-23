@@ -18,8 +18,8 @@ import aiohttp
 
 # Configuration
 TOKEN = getenv("BOT_TOKEN", "8095862986:AAEQZInhYaJjDS17fQ7I0l8XxwoiM3Mtc-0")
-# Default to Docker service name or localhost
-BACKEND_URL = getenv("BACKEND_URL", "http://vettakhirov-backend:8000/api") 
+# Default to localhost for testing. In Production, set BACKEND_URL env var.
+BACKEND_URL = getenv("BACKEND_URL", "http://localhost:8000/api") 
 
 # Logging
 logging.basicConfig(level=logging.INFO, stream=sys.stdout)
