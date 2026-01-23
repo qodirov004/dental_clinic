@@ -41,7 +41,7 @@ export interface MedicalRecord {
   id: string
   petId: string
   date: Date
-  recordType: "DIAGNOSIS" | "TREATMENT" | "SURGERY" | "VACCINATION" | "OTHER"
+  recordType: "DIAGNOSIS" | "TREATMENT" | "SURGERY" | "VACCINATION" | "OTHER" | "diagnoz" | "prokurator" | "dori" | "surgiya" | "basqa"
   description: string
   vetName: string
   followUpDate?: Date
