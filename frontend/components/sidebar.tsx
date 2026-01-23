@@ -26,7 +26,14 @@ import {
 import { Button } from "@/components/ui/button"
 import { useAuth } from "./auth-context"
 
-export function Sidebar({ activeTab, setActiveTab, sidebarOpen, setSidebarOpen }) {
+interface SidebarProps {
+  activeTab: string
+  setActiveTab: (tab: string) => void
+  sidebarOpen: boolean
+  setSidebarOpen: (open: boolean) => void
+}
+
+export function Sidebar({ activeTab, setActiveTab, sidebarOpen, setSidebarOpen }: SidebarProps) {
   const { role, logout } = useAuth()
   const [currentModule, setCurrentModule] = React.useState<"CLINIC" | "SHOP">(role === "SHOP" ? "SHOP" : "CLINIC")
 

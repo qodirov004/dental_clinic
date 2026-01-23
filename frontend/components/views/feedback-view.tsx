@@ -9,7 +9,7 @@ import { Star } from "lucide-react"
 import { format } from "date-fns"
 
 export function FeedbackView() {
-    const [feedbacks, setFeedbacks] = useState([])
+    const [feedbacks, setFeedbacks] = useState<any[]>([])
     const [loading, setLoading] = useState(true)
 
     const fetchFeedbacks = async () => {

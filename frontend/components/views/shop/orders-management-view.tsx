@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label"
 
 export function ShopOrdersManagementView({ onNavigate }: { onNavigate?: (tab: string) => void }) {
-    const [orders, setOrders] = useState([])
+    const [orders, setOrders] = useState<any[]>([])
     const [loading, setLoading] = useState(true)
     const [searchTerm, setSearchTerm] = useState("")
     const [sourceFilter, setSourceFilter] = useState("all") // all, POS, TELEGRAM_BOT
@@ -88,8 +88,8 @@ export function ShopOrdersManagementView({ onNavigate }: { onNavigate?: (tab: st
     }
 
     const getSourceIcon = (source: string) => {
-        if (source === 'TELEGRAM_BOT') return <Bot className="h-4 w-4 text-blue-500" title="Telegram Bot" />
-        return <Monitor className="h-4 w-4 text-green-500" title="Do'kon (POS)" />
+        if (source === 'TELEGRAM_BOT') return <span title="Telegram Bot"><Bot className="h-4 w-4 text-blue-500" /></span>
+        return <span title="Do'kon (POS)"><Monitor className="h-4 w-4 text-green-500" /></span>
     }
 
     return (

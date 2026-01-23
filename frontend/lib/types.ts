@@ -65,6 +65,8 @@ export interface Invoice {
   payments: Payment[]
   status: "paid" | "partial" | "unpaid"
   dueDate?: Date
+  petName?: string
+  notes?: string
 }
 
 export interface Payment {
@@ -73,6 +75,7 @@ export interface Payment {
   amount: number
   date: Date
   method: "cash" | "card" | "transfer" | "other"
+  notes?: string
 }
 
 export interface Debt {

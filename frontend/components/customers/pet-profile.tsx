@@ -127,7 +127,7 @@ export function PetProfile({ pet, customer, onBack }: { pet: Pet; customer: Cust
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle>Qabullashlar Tarixi</CardTitle>
-              <Button size="sm" gap={2}>
+              <Button size="sm" className="gap-2">
                 <Plus className="w-4 h-4" />
                 Yangi Qabul
               </Button>

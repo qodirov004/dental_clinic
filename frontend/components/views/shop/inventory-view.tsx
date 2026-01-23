@@ -15,8 +15,8 @@ import { toast } from "sonner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 export function ShopInventoryView() {
-    const [products, setProducts] = useState([])
-    const [categories, setCategories] = useState([])
+    const [products, setProducts] = useState<any[]>([])
+    const [categories, setCategories] = useState<any[]>([])
     const [loading, setLoading] = useState(true)
     const [isProductDialogOpen, setIsProductDialogOpen] = useState(false)
     const [isCategoryDialogOpen, setIsCategoryDialogOpen] = useState(false)
