@@ -23,6 +23,7 @@ BACKEND_URL = getenv("BACKEND_URL", "http://localhost:8000/api")
 
 # Logging
 logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+logging.info(f"Bot starting with BACKEND_URL: {BACKEND_URL}")
 
 # --- Backend Client ---
 class BackendClient:
