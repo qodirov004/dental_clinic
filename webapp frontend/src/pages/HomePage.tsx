@@ -5,8 +5,9 @@ import { CategoryCard } from '@/components/CategoryCard';
 import { SearchModal } from '@/components/SearchModal';
 import { CartButton } from '@/components/CartButton';
 import { CategorySkeleton } from '@/components/ui/skeleton';
-import { categories, useStore } from '@/lib/store';
+import { useStore } from '@/lib/store';
 import { hapticFeedback } from '@/lib/telegram';
+import { toast } from 'sonner';
 
 const HomePage = () => {
   const navigate = useNavigate();
@@ -14,27 +15,55 @@ const HomePage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const setSelectedCategory = useStore((state) => state.setSelectedCategory);
   const setProducts = useStore((state) => state.setProducts);
+  const setCategories = useStore((state) => state.setCategories);
+  const categories = useStore((state) => state.categories);
   const favorites = useStore((state) => state.favorites);
   const cart = useStore((state) => state.cart);
+  const [hasSpin, setHasSpin] = useState(true); // Mock state for spins
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const { ShopAPI } = await import('@/lib/api');
-        const res = await ShopAPI.getProducts();
-        // Convert string price to number if needed, though usually it's number in JSON
-        setProducts(res.data);
+        const [productsRes, categoriesRes] = await Promise.all([
+          ShopAPI.getProducts(),
+          ShopAPI.getCategories()
+        ]);
+
+        setProducts(productsRes.data);
+
+        // Map backend categories to UI format
+        const fetchedCategories = categoriesRes.data.map((c: any) => ({
+          id: c.id,
+          name: c.name,
+          icon: '📦', // Default icon
+          color: 'from-blue-400 to-indigo-500' // Default color
+        }));
+
+        // Enrich with icons if names match known ones (optional polish)
+        const enrichedCategories = fetchedCategories.map((c: any) => {
+          const lower = c.name.toLowerCase();
+          if (lower.includes('oziq')) return { ...c, icon: '🍖', color: 'from-orange-400 to-amber-500' };
+          if (lower.includes('o\'yinchoq')) return { ...c, icon: '🎾', color: 'from-success to-emerald-400' };
+          if (lower.includes('gigiena')) return { ...c, icon: '🧼', color: 'from-cyan-400 to-blue-500' };
+          if (lower.includes('dori')) return { ...c, icon: '💊', color: 'from-pink-400 to-rose-500' };
+          if (lower.includes('aksessuar')) return { ...c, icon: '🎀', color: 'from-purple-400 to-indigo-500' };
+          return c;
+        });
+
+        setCategories(enrichedCategories);
+
       } catch (error) {
-        console.error('Failed to fetch products', error);
+        console.error('Failed to fetch data', error);
       } finally {
         setIsLoading(false);
       }
     };
 
     fetchData();
-  }, [setProducts]);
+  }, [setProducts, setCategories]);
 
-  const handleCategoryClick = (category: typeof categories[0]) => {
+  const handleCategoryClick = (category: any) => {
     setSelectedCategory(category);
     navigate('/products');
   };
@@ -47,6 +76,11 @@ const HomePage = () => {
   const handleFavoritesClick = () => {
     hapticFeedback('light');
     navigate('/favorites');
+  };
+
+  const handleGiftClick = () => {
+    hapticFeedback('light');
+    navigate('/games/lucky-tower');
   };
 
   return (
@@ -178,22 +212,27 @@ const HomePage = () => {
             </div>
           </div>
 
-          {/* Gift Card */}
+          {/* Gift Card - This is the trigger! */}
           <div className="animate-slide-up stagger-7" style={{ opacity: 0 }}>
-            <div className="relative overflow-hidden rounded-3xl gradient-secondary p-5 shadow-pink-glow">
+            <button
+              onClick={handleGiftClick}
+              className="w-full text-left relative overflow-hidden rounded-3xl gradient-secondary p-5 shadow-pink-glow transition-transform active:scale-[0.98]"
+            >
               <div className="absolute -right-4 -bottom-4 text-8xl opacity-20 -rotate-12">🎁</div>
               <div className="relative z-10 flex items-center gap-4">
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-foreground/10 backdrop-blur-sm animate-wiggle">
                   <Gift className="h-7 w-7 text-foreground" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-black text-foreground">Sovg'a oling!</h3>
+                  <h3 className="text-lg font-black text-foreground">
+                    {hasSpin ? "Sovg'a oling!" : "Spin oling"}
+                  </h3>
                   <p className="text-sm text-foreground/70 font-medium">
-                    Har bir buyurtmada bonus ball
+                    {hasSpin ? "Har bir buyurtmada bonus ball" : "Do'st chaqiring va spin oling"}
                   </p>
                 </div>
               </div>
-            </div>
+            </button>
           </div>
         </div>
       </main>

@@ -81,22 +81,41 @@ export const initTelegramApp = () => {
   if (tg) {
     tg.ready();
     tg.expand();
-    
+
     // Apply theme
     if (tg.colorScheme === 'dark') {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
     }
-    
-    // Set header color
-    tg.setHeaderColor('#1976D2');
-    tg.setBackgroundColor(tg.colorScheme === 'dark' ? '#0D1B2A' : '#F5F5F5');
+
+    // Set header color (only if version >= 6.1)
+    try {
+      if (tg.isVersionAtLeast('6.1')) {
+        tg.setHeaderColor('#1976D2');
+        tg.setBackgroundColor(tg.colorScheme === 'dark' ? '#0D1B2A' : '#F5F5F5');
+      }
+    } catch (e) {
+      console.warn("Theme methods not supported", e);
+    }
   }
 };
 
+export const getTelegramUser = () => {
+  const tgUser = (window as any).Telegram?.WebApp?.initDataUnsafe?.user;
+  if (tgUser) return tgUser;
+
+  // Fallback to specific test user ID as requested by user
+  return {
+    id: 7102675435,
+    first_name: "Test",
+    last_name: "User",
+    username: "test_user_7102675435"
+  };
+};
+
 export const hapticFeedback = (type: 'light' | 'medium' | 'heavy' | 'success' | 'error' | 'warning' | 'selection') => {
-  if (tg?.HapticFeedback) {
+  if (tg?.HapticFeedback && tg.isVersionAtLeast('6.1')) {
     if (type === 'selection') {
       tg.HapticFeedback.selectionChanged();
     } else if (['success', 'error', 'warning'].includes(type)) {

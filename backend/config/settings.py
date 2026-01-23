@@ -29,6 +29,10 @@ SECRET_KEY = 'django-insecure-i(x352!9ks)n(utlc*kg*k4&6fe+%0-+p^bdp)v+x+o+b(9x(b
 DEBUG = True
 
 ALLOWED_HOSTS = ['*']
+X_FRAME_OPTIONS = 'ALLOWALL'
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+USE_X_FORWARDED_HOST = True
+USE_X_FORWARDED_PORT = True
 
 
 # Application definition
@@ -49,6 +53,7 @@ INSTALLED_APPS = [
     'billing',
     'django_filters',
     'shop',
+    'games',
 ]
 
 MIDDLEWARE = [
@@ -61,6 +66,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'utils.middleware.ActionAuditMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -68,7 +74,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -118,7 +124,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Tashkent'
 
 USE_I18N = True
 
@@ -131,6 +137,10 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
+# Media files
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -160,11 +170,22 @@ SPECTACULAR_SETTINGS = {
 }
 
 CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
+    "http://localhost:3001",
+    "http://localhost:8080",
     "http://127.0.0.1:3000",
+    "http://127.0.0.1:3001",
+    "http://127.0.0.1:8080",
     "https://vettakhirov.vercel.app",
     "https://vettakhirov-webapp.vercel.app",
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://intracardiac-matutinal-caridad.ngrok-free.dev",
+    "http://localhost:3000",
+    "http://localhost:3001",
 ]
 
 # Celery Configuration
@@ -181,6 +202,14 @@ CELERY_BEAT_SCHEDULE = {
     'check-vaccinations-every-day': {
         'task': 'clinic.tasks.check_vaccinations',
         'schedule': crontab(hour=9, minute=0), # Run every day at 9:00 AM
+    },
+    'check-batch-expiry-every-day': {
+        'task': 'clinic.tasks.check_batch_expiry',
+        'schedule': crontab(hour=9, minute=30),
+    },
+    'check-followups-every-day': {
+        'task': 'clinic.tasks.check_followups',
+        'schedule': crontab(hour=8, minute=30), # 8:30 AM
     },
 }
 

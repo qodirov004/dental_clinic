@@ -19,10 +19,38 @@ class PetSerializer(serializers.ModelSerializer):
 
 class CustomerSerializer(serializers.ModelSerializer):
     pets = PetSerializer(many=True, required=False)
+    has_telegram = serializers.SerializerMethodField()
+    debt_amount = serializers.SerializerMethodField()
 
     class Meta:
         model = Customer
         fields = '__all__'
+    
+    def get_has_telegram(self, obj):
+        return bool(obj.telegram_id)
+    
+    def get_debt_amount(self, obj):
+        from billing.models import Invoice
+        from django.db.models import Sum, F
+        
+        # Calculate total unpaid and partial invoices
+        unpaid_invoices = Invoice.objects.filter(
+            customer=obj,
+            status__in=['UNPAID', 'PARTIAL']
+        )
+        
+        total_debt = 0
+        for invoice in unpaid_invoices:
+            paid = invoice.payments.aggregate(Sum('amount'))['amount__sum'] or 0
+            total_debt += float(invoice.total_amount) - float(paid)
+        
+        return round(total_debt, 2)
+
+    referred_by_name = serializers.CharField(source='referred_by.name', read_only=True)
+    referral_count = serializers.SerializerMethodField()
+
+    def get_referral_count(self, obj):
+        return obj.referrals.count()
 
     def create(self, validated_data):
         pets_data = validated_data.pop('pets', [])
@@ -44,6 +72,10 @@ class FollowUpSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 class VisitFeedbackSerializer(serializers.ModelSerializer):
+    customer_name = serializers.CharField(source='visit.pet.customer.name', read_only=True)
+    pet_name = serializers.CharField(source='visit.pet.name', read_only=True)
+    visit_date = serializers.DateTimeField(source='visit.arrived_at', read_only=True)
+
     class Meta:
         model = VisitFeedback
         fields = '__all__'

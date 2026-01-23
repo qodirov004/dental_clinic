@@ -12,6 +12,12 @@ import PaymentPage from "./pages/PaymentPage";
 import CardPaymentPage from "./pages/CardPaymentPage";
 import SuccessPage from "./pages/SuccessPage";
 import NotFound from "./pages/NotFound";
+import TimelinePage from "./pages/TimelinePage";
+import LuckyTowerPage from "./pages/games/LuckyTowerPage";
+import LeaderboardPage from "./pages/games/LeaderboardPage";
+import LeadersboardPage from "./pages/games/LeaderboardPage";
+import FriendsPage from "./pages/games/FriendsPage";
+import MyPrizesPage from "./pages/games/MyPrizesPage";
 
 const queryClient = new QueryClient();
 
@@ -30,6 +36,11 @@ const App = () => (
           <Route path="/payment" element={<PaymentPage />} />
           <Route path="/card-payment" element={<CardPaymentPage />} />
           <Route path="/success" element={<SuccessPage />} />
+          <Route path="/timeline/:uuid" element={<TimelinePage />} />
+          <Route path="/games/lucky-tower" element={<LuckyTowerPage />} />
+          <Route path="/games/leaderboard" element={<LeaderboardPage />} />
+          <Route path="/games/friends" element={<FriendsPage />} />
+          <Route path="/games/my-prizes" element={<MyPrizesPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

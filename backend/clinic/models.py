@@ -7,15 +7,32 @@ class Customer(models.Model):
     phone = models.CharField(max_length=20)
     address = models.TextField(blank=True)
     telegram_id = models.CharField(max_length=50, blank=True, null=True)
+    bonus_balance = models.DecimalField(max_digits=20, decimal_places=2, default=0)
+    spins = models.IntegerField(default=0, help_text="Available spins from referrals")
+    referral_code = models.CharField(max_length=20, unique=True, blank=True, null=True)
+    referred_by = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True, related_name='referrals')
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def save(self, *args, **kwargs):
+        if not self.referral_code:
+            import random
+            import string
+            while True:
+                code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
+                if not Customer.objects.filter(referral_code=code).exists():
+                    self.referral_code = code
+                    break
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.name} ({self.phone})"
 
+import uuid
+
 class Pet(models.Model):
     GENDER_CHOICES = [
-        ('MALE', 'Male'),
-        ('FEMALE', 'Female'),
+        ('M', 'Male'),
+        ('F', 'Female'),
         ('UNKNOWN', 'Unknown'),
     ]
 
@@ -25,6 +42,10 @@ class Pet(models.Model):
     breed = models.CharField(max_length=100, blank=True)
     birth_date = models.DateField(null=True, blank=True)
     gender = models.CharField(max_length=10, choices=GENDER_CHOICES, default='UNKNOWN')
+    color = models.CharField(max_length=50, blank=True)
+    weight = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    microchip = models.CharField(max_length=50, blank=True)
+    timeline_uuid = models.UUIDField(default=uuid.uuid4, editable=False, null=True)
     
     @property
     def age(self):
@@ -46,11 +67,15 @@ class MedicalRecord(models.Model):
     ]
 
     pet = models.ForeignKey(Pet, on_delete=models.CASCADE, related_name='medical_records')
-    veterinarian = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    veterinarian = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="medical_records_authored")
     record_type = models.CharField(max_length=20, choices=RECORD_TYPE_CHOICES, default='DIAGNOSIS')
     description = models.TextField()
     diagnosis = models.TextField(blank=True)
     treatment = models.TextField(blank=True)
+    # New JSON field for structured analysis results (dynamic indicators)
+    analysis_data = models.JSONField(null=True, blank=True)
+    # Link to Consumable Sets for Smart Write-off (using string reference to avoid circular import)
+    consumable_sets = models.ManyToManyField('shop.ConsumableSet', blank=True, related_name='medical_records')
     date = models.DateTimeField(default=timezone.now)
     follow_up_date = models.DateField(null=True, blank=True)
 
@@ -66,12 +91,26 @@ class Visit(models.Model):
         ('CANCELLED', 'Cancelled'),
     ]
 
+    URGENCY_CHOICES = [
+        ('LOW', 'Low'),
+        ('MEDIUM', 'Medium'),
+        ('HIGH', 'High'),
+        ('CRITICAL', 'Critical'),
+    ]
+
     pet = models.ForeignKey(Pet, on_delete=models.CASCADE, related_name='visits')
-    veterinarian = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    veterinarian = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="visits_conducted")
     purpose = models.CharField(max_length=255)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='WAITING')
+    urgency_level = models.CharField(max_length=20, choices=URGENCY_CHOICES, default='LOW')
     arrived_at = models.DateTimeField(auto_now_add=True)
     queue_number = models.IntegerField(null=True, blank=True)
+    total_amount = models.DecimalField(max_digits=20, decimal_places=2, default=0)
+    bonus_credited = models.BooleanField(default=False)
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._old_status = self.status
 
     def save(self, *args, **kwargs):
         if not self.queue_number:
@@ -84,7 +123,7 @@ class Visit(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"Visit {self.queue_number}: {self.pet.name} - {self.status}"
+        return f"Visit {self.queue_number}: {self.pet.name} - {self.status} ({self.urgency_level})"
 
 class FollowUp(models.Model):
     visit = models.OneToOneField(Visit, on_delete=models.CASCADE, related_name='follow_up')
@@ -115,8 +154,60 @@ class VaccineSchedule(models.Model):
     last_date = models.DateField()
     next_date = models.DateField()
     interval_days = models.IntegerField(default=365)
-    veterinarian = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    notified = models.BooleanField(default=False)
+    veterinarian = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="vaccinations_administered")
 
     def __str__(self):
         return f"{self.pet.name} - {self.vaccine_name} ({self.next_date})"
 
+class AnalysisTemplate(models.Model):
+    """
+    Template for specific analysis types (e.g., 'Umumiy Qon Tahlili', 'Siydik Tahlili').
+    Stores the structure and normal ranges for indicators.
+    """
+    title = models.CharField(max_length=255)
+    # JSON structure: 
+    # [
+    #   {"key": "wbc", "label": "Leykotsitlar (WBC)", "unit": "10^9/L", "min": 6.0, "max": 17.0},
+    #   ...
+    # ]
+    indicators_schema = models.JSONField(default=list, help_text="List of indicators with ranges")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title
+
+class Prescription(models.Model):
+    """
+    Digital Prescription linked to a Medical Record.
+    """
+    medical_record = models.OneToOneField(MedicalRecord, on_delete=models.CASCADE, related_name='prescription')
+    notes = models.TextField(blank=True, help_text="General notes for the owner")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Prescription for {self.medical_record.pet.name} - {self.created_at.date()}"
+
+class PrescriptionItem(models.Model):
+    """
+    Individual drug in a prescription with dosage instructions.
+    """
+    prescription = models.ForeignKey(Prescription, on_delete=models.CASCADE, related_name='items')
+    drug_name = models.CharField(max_length=255)
+    dosage = models.CharField(max_length=100, help_text="e.g. '1 tabletka' or '2 ml'")
+    duration_days = models.IntegerField(default=1)
+    
+    # Pictogram flags for time of day
+    morning = models.BooleanField(default=False)
+    afternoon = models.BooleanField(default=False)
+    evening = models.BooleanField(default=False)
+    
+    # E.g. "Before food", "After food"
+    instruction = models.CharField(max_length=255, blank=True)
+
+    def __str__(self):
+        times = []
+        if self.morning: times.append("☀️")
+        if self.afternoon: times.append("🌤️")
+        if self.evening: times.append("🌙")
+        return f"{self.drug_name}: {self.dosage} ({' '.join(times)})"

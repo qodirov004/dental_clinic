@@ -41,6 +41,18 @@ export const ProductCard = ({ product }: ProductCardProps) => {
         </div>
       )}
 
+      {/* Stock badge */}
+      {product.stock <= 0 && (
+        <div className="absolute top-2 left-2 z-10 px-2 py-1 rounded-lg bg-red-500 text-white text-xs font-bold shadow-lg">
+          Tugagan
+        </div>
+      )}
+      {product.stock > 0 && product.stock <= 10 && (
+        <div className="absolute top-2 left-2 z-10 px-2 py-1 rounded-lg bg-orange-500 text-white text-xs font-bold shadow-lg">
+          {product.stock} ta qoldi
+        </div>
+      )}
+
       <div className="relative flex h-24 items-center justify-center bg-white overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-t from-black/5 to-transparent" />
         {product.image?.startsWith('http') || product.image?.startsWith('/') ? (
@@ -63,9 +75,12 @@ export const ProductCard = ({ product }: ProductCardProps) => {
 
           <button
             onClick={handleAdd}
-            className={`flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-300 active:scale-90 ${added
-                ? 'gradient-success shadow-lg'
-                : 'gradient-primary shadow-button hover:scale-105'
+            disabled={product.stock <= 0}
+            className={`flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-300 active:scale-90 ${product.stock <= 0
+                ? 'bg-gray-300 cursor-not-allowed'
+                : added
+                  ? 'gradient-success shadow-lg'
+                  : 'gradient-primary shadow-button hover:scale-105'
               }`}
           >
             {added ? (

@@ -1,5 +1,8 @@
 from django.contrib import admin
-from .models import Product, Order, OrderItem
+from .models import Product, Order, OrderItem, ShopCustomer
+from clinic.models import Customer
+
+
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
@@ -15,4 +18,13 @@ class OrderItemInline(admin.TabularInline):
 class OrderAdmin(admin.ModelAdmin):
     list_display = ('id', 'customer', 'total_price', 'status', 'created_at')
     list_filter = ('status', 'created_at')
+    list_filter = ('status', 'created_at')
     inlines = [OrderItemInline]
+
+@admin.register(ShopCustomer)
+class ShopCustomerAdmin(admin.ModelAdmin):
+    list_display = ('name', 'phone', 'created_at')
+    search_fields = ('name', 'phone')
+
+
+
