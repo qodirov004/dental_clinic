@@ -16,10 +16,10 @@ export function PetProfile({ pet, customer, onBack }: { pet: Pet; customer: Cust
         <div className="flex-1">
           <h1 className="text-3xl font-bold">{pet.name}</h1>
           <p className="text-muted-foreground">
-            {customer.name}'ning hayvoni | Ro'yxatga olingan: {pet.created_at ? new Date(pet.created_at).toLocaleDateString("uz-UZ") : "Nomalum"}
+            {customer.name}'ning hayvoni | Ro'yxatga olingan: {(pet as any).created_at || (pet as any).createdAt ? new Date((pet as any).created_at || (pet as any).createdAt).toLocaleDateString("uz-UZ") : "Nomalum"}
           </p>
         </div>
-        <Button variant="outline" size="sm" gap={2}>
+        <Button variant="outline" size="sm" className="gap-2">
           <Edit2 className="w-4 h-4" />
           Tahrirlash
         </Button>
@@ -49,7 +49,7 @@ export function PetProfile({ pet, customer, onBack }: { pet: Pet; customer: Cust
           </div>
           <div>
             <p className="text-sm text-muted-foreground">Tug'ilgan kuni</p>
-            <p className="font-semibold text-lg">{pet.birth_date ? new Date(pet.birth_date).toLocaleDateString("uz-UZ") : "Kiritilmagan"}</p>
+            <p className="font-semibold text-lg">{(pet as any).birth_date || (pet as any).birthDate ? new Date((pet as any).birth_date || (pet as any).birthDate).toLocaleDateString("uz-UZ") : "Kiritilmagan"}</p>
           </div>
           <div>
             <p className="text-sm text-muted-foreground">Yoshi</p>
@@ -84,7 +84,7 @@ export function PetProfile({ pet, customer, onBack }: { pet: Pet; customer: Cust
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle>Tibbiy Tarix (Timeline)</CardTitle>
-              <Button size="sm" gap={2}>
+              <Button size="sm" className="gap-2">
                 <Plus className="w-4 h-4" />
                 Yangi Yozuv
               </Button>

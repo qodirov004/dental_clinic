@@ -10,6 +10,16 @@ import { Badge } from "@/components/ui/badge"
 import { ClinicAPI, BillingAPI } from "@/services/api"
 import { toast } from "sonner"
 
+declare global {
+  interface Window {
+    Telegram?: {
+      WebApp?: {
+        showConfirm?: (message: string, callback: (confirmed: boolean) => void) => void
+      }
+    }
+  }
+}
+
 export function CustomerDetail({ customer: initialCustomer, onBack }: { customer: Customer; onBack: () => void }) {
   const [customer, setCustomer] = useState<any>(initialCustomer)
   const [selectedPet, setSelectedPet] = useState<any>(null)

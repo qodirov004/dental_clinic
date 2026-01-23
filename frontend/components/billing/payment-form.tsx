@@ -4,13 +4,38 @@ import { useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 
-export function PaymentForm({ invoice, onSave, onCancel }) {
+interface Payment {
+  id: number
+  amount: number
+  method: string
+  date: Date
+  notes?: string
+}
+
+interface Invoice {
+  totalAmount: number
+  payments: Payment[]
+}
+
+interface PaymentData {
+  amount: number
+  method: string
+  notes: string
+}
+
+interface PaymentFormProps {
+  invoice: Invoice
+  onSave: (data: PaymentData) => void
+  onCancel: () => void
+}
+
+export function PaymentForm({ invoice, onSave, onCancel }: PaymentFormProps) {
   const [amount, setAmount] = useState("")
   const [method, setMethod] = useState("cash")
   const [notes, setNotes] = useState("")
   const remainingAmount = invoice.totalAmount - invoice.payments.reduce((sum, p) => sum + p.amount, 0)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!amount || Number.parseFloat(amount) > remainingAmount) return
 
@@ -61,11 +86,10 @@ export function PaymentForm({ invoice, onSave, onCancel }) {
                     key={m.value}
                     type="button"
                     onClick={() => setMethod(m.value)}
-                    className={`p-2 rounded border text-sm transition-colors ${
-                      method === m.value
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "border-border hover:border-primary"
-                    }`}
+                    className={`p-2 rounded border text-sm transition-colors ${method === m.value
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "border-border hover:border-primary"
+                      }`}
                   >
                     {m.label}
                   </button>
@@ -79,7 +103,7 @@ export function PaymentForm({ invoice, onSave, onCancel }) {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 className="w-full mt-1 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-sm"
-                rows="2"
+                rows={2}
                 placeholder="Izoh qo'shing..."
               />
             </div>

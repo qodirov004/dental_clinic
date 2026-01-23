@@ -5,11 +5,43 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Download, Plus, X } from "lucide-react"
 
-export function InvoiceDetail({ invoice, onPaymentAdd, onClose }) {
+interface Payment {
+  id: number
+  amount: number
+  method: string
+  date: Date
+  notes?: string
+}
+
+interface Service {
+  id: number
+  name: string
+  price: number
+}
+
+interface Invoice {
+  id: number
+  customerName: string
+  petName: string
+  date: Date
+  dueDate?: Date
+  totalAmount: number
+  status: 'paid' | 'partial' | 'unpaid'
+  payments: Payment[]
+  services: Service[]
+}
+
+interface InvoiceDetailProps {
+  invoice: Invoice
+  onPaymentAdd: () => void
+  onClose: () => void
+}
+
+export function InvoiceDetail({ invoice, onPaymentAdd, onClose }: InvoiceDetailProps) {
   const remainingAmount = invoice.totalAmount - invoice.payments.reduce((sum, p) => sum + p.amount, 0)
   const paymentPercentage = (invoice.payments.reduce((sum, p) => sum + p.amount, 0) / invoice.totalAmount) * 100
 
-  const getStatusColor = (status) => {
+  const getStatusColor = (status: string) => {
     switch (status) {
       case "paid":
         return "bg-green-100 text-green-800 border-green-300"
