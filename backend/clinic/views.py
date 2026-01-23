@@ -14,7 +14,7 @@ from .serializers import (
 from billing.models import Invoice
 
 class CustomerViewSet(viewsets.ModelViewSet):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.AllowAny]
     queryset = Customer.objects.all().order_by('-created_at')
     serializer_class = CustomerSerializer
     search_fields = ['name', 'phone']
@@ -78,14 +78,14 @@ class CustomerViewSet(viewsets.ModelViewSet):
             )
 
 class PetViewSet(viewsets.ModelViewSet):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.AllowAny]
     queryset = Pet.objects.all()
     serializer_class = PetSerializer
     search_fields = ['name', 'customer__name']
     filterset_fields = ['species', 'customer']
 
 class MedicalRecordViewSet(viewsets.ModelViewSet):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.AllowAny]
     queryset = MedicalRecord.objects.all().order_by('-date')
     serializer_class = MedicalRecordSerializer
     filterset_fields = ['pet', 'date']
@@ -121,7 +121,7 @@ class MedicalRecordViewSet(viewsets.ModelViewSet):
             return Response({"error": f"PDF xatolik: {str(e)}"}, status=500)
 
 class VisitViewSet(viewsets.ModelViewSet):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.AllowAny]
     queryset = Visit.objects.all().order_by('-arrived_at')
     serializer_class = VisitSerializer
     filterset_fields = ['status', 'arrived_at']
