@@ -274,7 +274,7 @@ class FollowUpViewSet(viewsets.ModelViewSet):
     filterset_fields = ['scheduled_date', 'is_completed']
 
 class VisitFeedbackViewSet(viewsets.ModelViewSet):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.AllowAny]
     queryset = VisitFeedback.objects.all()
     serializer_class = VisitFeedbackSerializer
 
