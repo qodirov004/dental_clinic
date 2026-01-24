@@ -180,6 +180,7 @@ CORS_ALLOWED_ORIGINS = [
     "https://vettakhirov.vercel.app",
     "https://vettakhirov-webapp.vercel.app",
     "https://vetakhirovcrm.vercel.app",
+    "https://vetakhirovapp.vercel.app",
 ]
 
 CSRF_TRUSTED_ORIGINS = [

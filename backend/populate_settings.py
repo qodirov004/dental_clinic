@@ -13,7 +13,7 @@ def populate_defaults():
     defaults = {
         "bot_token": "SIZNING_BOT_TOKENINGIZ",
         "admin_telegram_id": "SIZNING_ID_RAQAMINGIZ",
-        "webapp_url": "https://vettakhirov-webapp.vercel.app",
+        "webapp_url": "https://vetakhirovapp.vercel.app",
         "contact_address": "Toshkent sh., Mirzo Ulug'bek tumani",
         "contact_phone": "+998 90 123 45 67",
         "contact_message": "Biz ijtimoiy tarmoqlarda:\nInstagram: @vettakhirov\nTelegram: @vettakhirov_channel"
