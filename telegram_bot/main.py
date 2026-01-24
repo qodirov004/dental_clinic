@@ -642,7 +642,10 @@ async def my_pets_handler(message: Message):
         await message.answer(debug_msg, reply_markup=guest_menu(webapp_url))
         return
 
-    pets = await client.get_pets(customer['id'])
+    pets = customer.get('pets', [])
+    # Fallback if empty (though customer usually returns it)
+    if not pets:
+        pets = await client.get_pets(customer['id'])
     if not pets:
         await message.answer("Sizda ro'yxatga olingan hayvonlar yo'q.")
     else:
