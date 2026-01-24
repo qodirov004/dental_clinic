@@ -17,6 +17,9 @@ class CustomerViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.AllowAny]
     queryset = Customer.objects.all().order_by('-created_at')
     serializer_class = CustomerSerializer
+    from django_filters.rest_framework import DjangoFilterBackend
+    from rest_framework import filters
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     search_fields = ['name', 'phone']
     filterset_fields = ['phone', 'telegram_id', 'referral_code']
 
