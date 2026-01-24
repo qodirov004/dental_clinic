@@ -109,7 +109,7 @@ export function AnalyticsView() {
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-orange-700">{Number(summary?.summary?.average_bill).toLocaleString()} UZS</div>
+                        <div className="text-2xl font-bold text-orange-700">{Number(summary?.summary?.average_bill || 0).toLocaleString()} UZS</div>
                         <p className="text-xs text-orange-600/80 font-medium mt-1">O'rtacha chek miqdori</p>
                     </CardContent>
                 </Card>
