@@ -9,6 +9,9 @@ import { toast } from 'sonner';
 const FriendsPage = () => {
     const navigate = useNavigate();
     const [copied, setCopied] = useState(false);
+    const [spinCount, setSpinCount] = useState(0);
+    const [referrals, setReferrals] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     // Get current user from Telegram WebApp
     const telegramUser = getTelegramUser ? getTelegramUser() : null;
@@ -29,7 +32,7 @@ const FriendsPage = () => {
                 GamesAPI.getMyReferrals()
             ]);
 
-            setSpins(walletRes.data.spins || 0);
+            setSpinCount(walletRes.data.spins || 0);
             setReferrals(Array.isArray(refsRes.data) ? refsRes.data : []);
 
         } catch (error) {
@@ -67,7 +70,7 @@ const FriendsPage = () => {
                     <div className="w-5 h-5 flex items-center justify-center bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full text-[10px] text-white font-bold shadow-sm">
                         S
                     </div>
-                    <span className="font-bold text-sm text-gray-700">{spins} Spins</span>
+                    <span className="font-bold text-sm text-gray-700">{spinCount} Spins</span>
                 </div>
 
                 <div className="w-10"></div>
