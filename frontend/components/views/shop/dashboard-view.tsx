@@ -16,6 +16,20 @@ const salesData = [
 ]
 
 export function ShopDashboardView({ onNavigate }: { onNavigate: (tab: string) => void }) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const [stats, setStats] = useState<any>(null)
+
+    useEffect(() => {
+        import("@/services/api").then(({ api }) => {
+            api.get("/shop/orders/stats/").then(res => setStats(res.data)).catch(console.error)
+        })
+    }, [])
+
+    const salesData = stats?.recent_orders ? stats.recent_orders.slice(0, 7).map((o: any) => ({
+        name: new Date(o.created_at).toLocaleDateString('uz-UZ', { weekday: 'short' }),
+        total: parseFloat(o.total_price)
+    })).reverse() : []
+
     return (
         <div className="p-6 space-y-6">
             <div className="flex items-center justify-between">
@@ -34,47 +48,37 @@ export function ShopDashboardView({ onNavigate }: { onNavigate: (tab: string) =>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Jami Savdo (Haftalik)</CardTitle>
+                        <CardTitle className="text-sm font-medium">Jami Savdo</CardTitle>
                         <DollarSign className="h-4 w-4 text-green-500" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">19,650,000 UZS</div>
+                        <div className="text-2xl font-bold">{stats?.total_sales?.toLocaleString() || 0} UZS</div>
                         <p className="text-xs text-muted-foreground flex items-center mt-1">
                             <TrendingUp className="h-3 w-3 mr-1 text-green-500" />
-                            +20.1% o'tgan haftaga nisbatan
+                            Umumiy tushum
                         </p>
                     </CardContent>
                 </Card>
                 <Card className="cursor-pointer hover:bg-blue-50 transition-colors" onClick={() => onNavigate("shop-orders-management")}>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Buyurtmalar</CardTitle>
+                        <CardTitle className="text-sm font-medium">Jami Buyurtmalar</CardTitle>
                         <ShoppingCart className="h-4 w-4 text-blue-500" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">+145</div>
+                        <div className="text-2xl font-bold">{stats?.order_count || 0}</div>
                         <p className="text-xs text-muted-foreground text-green-600 font-medium">
-                            4 ta kutilmoqda
+                            Bot orqali kelgan
                         </p>
                     </CardContent>
                 </Card>
                 <Card className="cursor-pointer hover:bg-gray-50 transition-colors" onClick={() => onNavigate("shop-inventory")}>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Ombor Holati</CardTitle>
+                        <CardTitle className="text-sm font-medium">Kategoriyalar</CardTitle>
                         <Package className="h-4 w-4 text-purple-500" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">1,203</div>
-                        <p className="text-xs text-muted-foreground">32 xil mahsulot</p>
-                    </CardContent>
-                </Card>
-                <Card className="cursor-pointer hover:bg-red-50 transition-colors border-red-100" onClick={() => onNavigate("shop-inventory")}>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium text-red-600">Kam Qolgan</CardTitle>
-                        <AlertTriangle className="h-4 w-4 text-red-500" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold text-red-600">3</div>
-                        <p className="text-xs text-muted-foreground">Mahsulot tugamoqda</p>
+                        <div className="text-2xl font-bold">{stats?.total_categories || 0}</div>
+                        <p className="text-xs text-muted-foreground">Mavjud bo'limlar</p>
                     </CardContent>
                 </Card>
             </div>
@@ -83,7 +87,7 @@ export function ShopDashboardView({ onNavigate }: { onNavigate: (tab: string) =>
                 {/* Sales Chart */}
                 <Card className="col-span-4">
                     <CardHeader>
-                        <CardTitle>Savdo Statistikasi</CardTitle>
+                        <CardTitle>Savdo Statistikasi (Oxirgi 7)</CardTitle>
                     </CardHeader>
                     <CardContent className="pl-2">
                         <div className="h-[300px]">
@@ -122,26 +126,21 @@ export function ShopDashboardView({ onNavigate }: { onNavigate: (tab: string) =>
                     </CardHeader>
                     <CardContent>
                         <div className="space-y-4">
-                            {[
-                                { name: "Azizbek T.", item: "Royal Canin x2", amount: "450,000", status: "Yangi" },
-                                { name: "Malika K.", item: "Whiskas Jelly", amount: "65,000", status: "Yetkazilmoqda" },
-                                { name: "Sardor M.", item: "Simba Dog Food", amount: "125,000", status: "Yopilgan" },
-                                { name: "Lola A.", item: "Vitamin Complex", amount: "89,000", status: "Yangi" },
-                            ].map((order, i) => (
+                            {stats?.recent_orders?.slice(0, 5).map((order: any, i: number) => (
                                 <div key={i} className="flex items-center justify-between pb-4 border-b last:border-0 last:pb-0">
                                     <div className="flex items-center gap-4">
                                         <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-sm">
-                                            {order.name[0]}
+                                            {order.customer_name?.[0] || "?"}
                                         </div>
                                         <div>
-                                            <p className="font-medium text-sm">{order.name}</p>
-                                            <p className="text-xs text-muted-foreground">{order.item}</p>
+                                            <p className="font-medium text-sm">{order.customer_name || "Noma'lum"}</p>
+                                            <p className="text-xs text-muted-foreground">Order #{order.id}</p>
                                         </div>
                                     </div>
                                     <div className="text-right">
-                                        <div className="font-bold text-sm">{order.amount}</div>
-                                        <span className={`text-[10px] px-2 py-0.5 rounded-full ${order.status === "Yangi" ? "bg-green-100 text-green-700" :
-                                            order.status === "Yetkazilmoqda" ? "bg-blue-100 text-blue-700" :
+                                        <div className="font-bold text-sm">{parseFloat(order.total_price).toLocaleString()}</div>
+                                        <span className={`text-[10px] px-2 py-0.5 rounded-full ${order.status === "NEW" ? "bg-green-100 text-green-700" :
+                                            order.status === "ON_WAY" ? "bg-blue-100 text-blue-700" :
                                                 "bg-gray-100 text-gray-700"
                                             }`}>
                                             {order.status}
@@ -149,6 +148,9 @@ export function ShopDashboardView({ onNavigate }: { onNavigate: (tab: string) =>
                                     </div>
                                 </div>
                             ))}
+                            {(!stats?.recent_orders || stats.recent_orders.length === 0) && (
+                                <p className="text-center text-muted-foreground py-4">Hozircha buyurtmalar yo'q</p>
+                            )}
                         </div>
                         <Button variant="outline" className="w-full mt-4 text-xs h-8" onClick={() => onNavigate("shop-orders-management")}>
                             Barchasini ko'rish <ArrowRight className="ml-2 w-3 h-3" />

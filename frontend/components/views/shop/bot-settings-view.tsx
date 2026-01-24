@@ -12,6 +12,10 @@ import { toast } from "sonner" // Assuming installed, or use alert for now
 export function BotSettingsView() {
     const [token, setToken] = useState("")
     const [adminId, setAdminId] = useState("")
+    const [address, setAddress] = useState("")
+    const [phone, setPhone] = useState("")
+    const [contactMsg, setContactMsg] = useState("")
+    const [webappUrl, setWebappUrl] = useState("")
     const [loading, setLoading] = useState(false)
 
     useEffect(() => {
@@ -19,96 +23,107 @@ export function BotSettingsView() {
     }, [])
 
     const fetchSettings = async () => {
-        try {
-            const res = await api.get("/users/settings/bot_token/")
-            setToken(res.data.value)
-        } catch (e) { }
+        const keys = [
+            { key: "bot_token", setter: setToken },
+            { key: "admin_telegram_id", setter: setAdminId },
+            { key: "contact_address", setter: setAddress },
+            { key: "contact_phone", setter: setPhone },
+            { key: "contact_message", setter: setContactMsg },
+            { key: "webapp_url", setter: setWebappUrl },
+        ]
 
-        try {
-            const res = await api.get("/users/settings/admin_telegram_id/")
-            setAdminId(res.data.value)
-        } catch (e) { }
+        keys.forEach(async (item) => {
+            try {
+                const res = await api.get(`/users/settings/${item.key}/`)
+                item.setter(res.data.value)
+            } catch (e) { }
+        })
     }
 
-    const saveToken = async () => {
-        setLoading(true)
+    const saveSetting = async (key: string, value: string) => {
         try {
-            try {
-                await api.put("/users/settings/bot_token/", { key: "bot_token", value: token })
-            } catch {
-                await api.post("/users/settings/", { key: "bot_token", value: token })
-            }
-            toast.success("Bot token saqlandi!")
-        } catch (e) {
-            toast.error("Xatolik")
-        } finally {
-            setLoading(false)
+            await api.put(`/users/settings/${key}/`, { key, value })
+        } catch {
+            await api.post("/users/settings/", { key, value })
         }
     }
 
-    const saveAdminId = async () => {
+    const handleSaveAll = async () => {
         setLoading(true)
         try {
-            try {
-                await api.put("/users/settings/admin_telegram_id/", { key: "admin_telegram_id", value: adminId })
-            } catch {
-                await api.post("/users/settings/", { key: "admin_telegram_id", value: adminId })
-            }
-            toast.success("Admin ID saqlandi!")
+            await Promise.all([
+                saveSetting("bot_token", token),
+                saveSetting("admin_telegram_id", adminId),
+                saveSetting("contact_address", address),
+                saveSetting("contact_phone", phone),
+                saveSetting("contact_message", contactMsg),
+                saveSetting("webapp_url", webappUrl),
+            ])
+            toast.success("Barcha sozlamalar saqlandi!")
         } catch (e) {
-            toast.error("Xatolik")
+            toast.error("Saqlashda xatolik yuz berdi")
         } finally {
             setLoading(false)
         }
     }
 
     return (
-        <div className="p-6 max-w-2xl mx-auto space-y-6">
-            <h2 className="text-3xl font-bold tracking-tight">Bot Sozlamalari</h2>
+        <div className="p-6 max-w-4xl mx-auto space-y-6 pb-20">
+            <div className="flex justify-between items-center">
+                <h2 className="text-3xl font-bold tracking-tight">Bot Sozlamalari</h2>
+                <Button onClick={handleSaveAll} disabled={loading} size="lg">
+                    {loading ? "Saqlanmoqda..." : "Barchasini Saqlash"}
+                </Button>
+            </div>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle>Telegram Bot Token</CardTitle>
-                    <CardDescription>Bot ishlashi uchun zarur bo'lgan token.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="token">Bot Token</Label>
-                        <Input
-                            id="token"
-                            type="password"
-                            placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz"
-                            value={token}
-                            onChange={(e) => setToken(e.target.value)}
-                        />
-                    </div>
-                    <Button onClick={saveToken} disabled={loading}>
-                        {loading ? "Saqlanmoqda..." : "Saqlash"}
-                    </Button>
-                </CardContent>
-            </Card>
+            <div className="grid gap-6 md:grid-cols-2">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Asosiy Sozlamalar</CardTitle>
+                        <CardDescription>Bot va Admin bog'lanishi</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="space-y-2">
+                            <Label>Bot Token</Label>
+                            <Input type="password" value={token} onChange={(e) => setToken(e.target.value)} placeholder="BotFather token..." />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Admin Telegram ID</Label>
+                            <Input value={adminId} onChange={(e) => setAdminId(e.target.value)} placeholder="Masalan: 99890123" />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Web App URL</Label>
+                            <Input value={webappUrl} onChange={(e) => setWebappUrl(e.target.value)} placeholder="https://..." />
+                        </div>
+                    </CardContent>
+                </Card>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle>Admin Telegram ID</CardTitle>
-                    <CardDescription>Yangi buyurtmalar haqida xabarnoma boradigan ID.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="adminId">Telegram ID</Label>
-                        <Input
-                            id="adminId"
-                            type="text"
-                            placeholder="Masalan: 99890123"
-                            value={adminId}
-                            onChange={(e) => setAdminId(e.target.value)}
-                        />
-                    </div>
-                    <Button onClick={saveAdminId} disabled={loading}>
-                        {loading ? "Saqlanmoqda..." : "Saqlash"}
-                    </Button>
-                </CardContent>
-            </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Kontakt Ma'lumotlari</CardTitle>
+                        <CardDescription>Botdagi "Bog'lanish" tugmasi uchun</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="space-y-2">
+                            <Label>Manzil</Label>
+                            <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Klinika manzili..." />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Telefon Raqam</Label>
+                            <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+998 90 ..." />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Qo'shimcha Xabar (Ijtimoiy tarmoqlar)</Label>
+                            <textarea
+                                className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                value={contactMsg}
+                                onChange={(e) => setContactMsg(e.target.value)}
+                                placeholder="Instagram: @..., Telegram: @..."
+                            />
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
 
             <Card>
                 <CardHeader>
