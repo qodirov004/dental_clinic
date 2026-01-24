@@ -66,11 +66,7 @@ const LuckyTowerPage = () => {
     };
 
     const handleSpin = async () => {
-        // if (spins <= 0 && balance < 500) {
-        //     toast.error("Hisobingizda mablag' yetarli emas!", { description: "Spin narxi: 500 coin" });
-        //     hapticFeedback('error');
-        //     return;
-        // }
+
 
         hapticFeedback('medium');
         setIsSpinning(true);
