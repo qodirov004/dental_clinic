@@ -143,10 +143,21 @@ class BackendClient:
         try:
             session = await self.get_session()
             async with session.get(f"{self.base_url}/shop/orders/{order_id}/") as resp:
-                if resp.status == 200: return await resp.json()
-        except Exception: pass
+                if resp.status == 200:
+                    return await resp.json()
+        except Exception as e:
+            logging.error(f"Error getting order: {e}")
         return None
 
+    async def submit_feedback(self, visit_id, rating):
+        try:
+            session = await self.get_session()
+            data = {"visit": visit_id, "rating": rating}
+            async with session.post(f"{self.base_url}/clinic/feedback/", json=data) as resp:
+                return resp.status == 201
+        except Exception as e:
+            logging.error(f"Error submitting feedback: {e}")
+            return False
     async def update_order(self, order_id, data):
         try:
             session = await self.get_session()
@@ -677,6 +688,35 @@ async def web_app_data_handler(message: Message, state: FSMContext):
             receipt += f"\n\n💰 <b>Jami: {float(order['total_price']):,} UZS</b>\n"
             
             await message.answer(receipt, parse_mode="HTML")
+
+# --- Rating Handler ---
+@dp.callback_query(F.data.startswith("rate_"))
+async def rate_handler(callback: CallbackQuery):
+    try:
+        # data format: rate_{visit_id}_{rating}
+        parts = callback.data.split("_")
+        if len(parts) != 3:
+            await callback.answer("Xatolik", show_alert=True)
+            return
+            
+        visit_id = parts[1]
+        rating = int(parts[2])
+        
+        success = await client.submit_feedback(visit_id, rating)
+        
+        if success:
+            await callback.answer("Rahmat! Bahongiz qabul qilindi.")
+            await callback.message.edit_text(
+                f"{callback.message.text}\n\n✅ <b>Sizning bahongiz:</b> {'⭐️' * rating}",
+                parse_mode="HTML",
+                reply_markup=None
+            )
+        else:
+            await callback.answer("Bu qabulga allaqachon baho berilgan yoki xatolik yuz berdi.", show_alert=True)
+            
+    except Exception as e:
+        logging.error(f"Rate handler error: {e}")
+        await callback.answer("Xatolik yuz berdi")
 
             # Check Phone
             telegram_id = str(message.from_user.id)
