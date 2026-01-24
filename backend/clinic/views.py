@@ -84,6 +84,9 @@ class PetViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.AllowAny]
     queryset = Pet.objects.all()
     serializer_class = PetSerializer
+    from django_filters.rest_framework import DjangoFilterBackend
+    from rest_framework import filters
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     search_fields = ['name', 'customer__name']
     filterset_fields = ['species', 'customer']
 

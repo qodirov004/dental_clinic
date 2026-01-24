@@ -57,6 +57,9 @@ class OrderViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.AllowAny]
     queryset = Order.objects.all().order_by('-created_at')
     serializer_class = OrderSerializer
+    from django_filters.rest_framework import DjangoFilterBackend
+    from rest_framework import filters
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ['status', 'customer', 'source']
 
     @action(detail=True, methods=['get'])
