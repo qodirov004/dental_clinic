@@ -1,8 +1,8 @@
 import os
 import django
-import requests
-from django.core.files.base import ContentFile
 import random
+from io import BytesIO
+from django.core.files.base import ContentFile
 
 # Setup Django Environment
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
@@ -10,8 +10,27 @@ django.setup()
 
 from shop.models import Category, Product, Supplier
 
+def generate_placeholder_image(text, color):
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+        # Create a new image with a solid color
+        img = Image.new('RGB', (400, 400), color=color)
+        d = ImageDraw.Draw(img)
+        
+        # Add text (optional, basics)
+        # We won't load a fancy font to avoid path issues, just drawing simple text or shapes
+        # For simplicity in this script, we just return the colored block
+        
+        # Save to BytesIO
+        img_io = BytesIO()
+        img.save(img_io, format='PNG')
+        return ContentFile(img_io.getvalue())
+    except ImportError:
+        print("⚠️ Pillow (PIL) o'rnatilmagan, rasm yaratilmadi.")
+        return None
+
 def populate():
-    print("🚀 Boshlanyapti...")
+    print("🚀 Boshlanyapti... (Lokal rasm generatsiya qilinmoqda)")
 
     # 1. Create Suppliers
     supplier, _ = Supplier.objects.get_or_create(
@@ -40,49 +59,49 @@ def populate():
             "cat": "dog-food",
             "price": 450000,
             "desc": "Kichik zotli itlar uchun to'laqonli ozuqa. 10 oylikdan 8 yoshgacha.",
-            "img": "https://placehold.co/400x400/png?text=Royal+Canin+Dog"
+            "color": "#E31B23" # Red
         },
         {
             "name": "Pedigree Dlya Shanks",
             "cat": "dog-food", 
             "price": 32000,
             "desc": "Mol go'shti bilan jele. Barcha zotlar uchun.",
-            "img": "https://placehold.co/400x400/png?text=Pedigree+Jelly"
+            "color": "#F3BD21" # Yellow
         },
         {
             "name": "Whiskas Tovuq Go'shti",
             "cat": "cat-food",
             "price": 6000,
             "desc": "Mushukchalar uchun jele. 85g.",
-            "img": "https://placehold.co/400x400/png?text=Whiskas+Kitten"
+            "color": "#532D8E" # Purple
         },
         {
             "name": "Felix Sensations",
             "cat": "cat-food",
             "price": 7500,
             "desc": "Jele ichidagi go'sht bo'laklari.",
-            "img": "https://placehold.co/400x400/png?text=Felix+Cat"
+            "color": "#009FE3" # Blue
         },
         {
             "name": "Kauchuk Suyak",
             "cat": "toys",
             "price": 45000,
             "desc": "Itlar tishlashini yaxshilash uchun mustahkam o'yinchoq.",
-            "img": "https://placehold.co/400x400/png?text=Dog+Bone+Toy"
+            "color": "#FFC0CB" # Pink
         },
         {
             "name": "Sichqoncha",
             "cat": "toys",
             "price": 15000,
             "desc": "Mushuklar uchun yumshoq o'yinchoq.",
-            "img": "https://placehold.co/400x400/png?text=Cat+Mouse+Toy"
+            "color": "#808080" # Grey
         },
         {
             "name": "Multivitamin Complex 8in1",
             "cat": "vitamins",
             "price": 120000,
             "desc": "Barcha turdagi hayvonlar uchun umumiy quvvatlovchi vitaminlar.",
-            "img": "https://placehold.co/400x400/png?text=Vitamins+8in1"
+            "color": "#FF8C00" # Orange
         }
     ]
 
@@ -92,27 +111,28 @@ def populate():
             print(f"⚠️ Mavjud: {p['name']}")
             continue
 
-        print(f"📥 Yuklanmoqda: {p['name']}...")
+        print(f"📥 Yaratilmoqda: {p['name']}...")
         
-        # Download Image
         try:
-            response = requests.get(p['img'])
-            if response.status_code == 200:
-                img_name = f"{p['cat']}_{random.randint(1000,9999)}.png"
-                
-                product = Product(
-                    name=p['name'],
-                    category=cat_objs[p['cat']],
-                    price=p['price'],
-                    description=p['desc'],
-                    supplier=supplier,
-                    stock=random.randint(10, 100),
-                    min_stock=5
-                )
-                product.image.save(img_name, ContentFile(response.content), save=True)
-                print(f"✅ Yaratildi: {p['name']}")
+            img_file = generate_placeholder_image(p['name'], p['color'])
+            img_name = f"{p['cat']}_{random.randint(1000,9999)}.png"
+            
+            product = Product(
+                name=p['name'],
+                category=cat_objs[p['cat']],
+                price=p['price'],
+                description=p['desc'],
+                supplier=supplier,
+                stock=random.randint(10, 100),
+                min_stock=5
+            )
+            if img_file:
+                product.image.save(img_name, img_file, save=True)
             else:
-                print(f"❌ Rasm yuklanmadi: {p['name']}")
+                product.save()
+                
+            print(f"✅ Yaratildi: {p['name']}")
+
         except Exception as e:
             print(f"❌ Xatolik: {e}")
 
