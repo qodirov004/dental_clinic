@@ -193,7 +193,7 @@ dp = Dispatcher(storage=MemoryStorage())
 # --- Keyboards ---
 def main_menu(webapp_url=None):
     if not webapp_url:
-        webapp_url = "https://vetakhirovapp.vercel.app"
+        webapp_url = "https://vettakhirov.vercel.app"
     return ReplyKeyboardMarkup(
         keyboard=[
             [KeyboardButton(text="🐾 Mening hayvonlarim"), KeyboardButton(text="🛍 Mening buyurtmalarim")],
@@ -206,7 +206,7 @@ def main_menu(webapp_url=None):
 
 def guest_menu(webapp_url=None):
     if not webapp_url:
-        webapp_url = "https://vetakhirovapp.vercel.app"
+        webapp_url = "https://vettakhirov.vercel.app"
     return ReplyKeyboardMarkup(
         keyboard=[
             [KeyboardButton(text="📝 Ro'yxatdan o'tish")],
