@@ -1,7 +1,8 @@
 import axios from 'axios';
 
 // Use environment variable or fallback to relative path (for proxy)
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+// Use environment variable or fallback to pythonanywhere production
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://vettakhirov.pythonanywhere.com/api';
 
 const api = axios.create({
     baseURL: API_BASE_URL,
