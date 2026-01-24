@@ -1,6 +1,6 @@
 import axios from "axios"
 
-const API_Base_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"
+const API_Base_URL = "https://vettakhirov.pythonanywhere.com/api"
 
 export const api = axios.create({
     baseURL: API_Base_URL,
