@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Info, Trophy, Users, Copy, Check, Send, X, RefreshCw } from 'lucide-react';
 import clsx from 'clsx';
-import { hapticFeedback } from '@/lib/telegram';
+import { hapticFeedback, getTelegramUser } from '@/lib/telegram';
 import { GamesAPI } from '@/lib/api';
 import { toast } from 'sonner';
 
@@ -10,13 +10,12 @@ const FriendsPage = () => {
     const navigate = useNavigate();
     const [copied, setCopied] = useState(false);
 
-    // State for real data
-    const [spins, setSpins] = useState(0);
-    const [referrals, setReferrals] = useState<any[]>([]);
-    const [loading, setLoading] = useState(true);
-
-    // In real app, this should come from user profile
-    const referralLink = "https://t.me/MyPetShopBot?start=ref_USERID";
+    // Get current user from Telegram WebApp
+    const telegramUser = getTelegramUser ? getTelegramUser() : null;
+    const botUsername = "pet_shopuz_bot"; // Your actual bot username
+    const referralLink = telegramUser
+        ? `https://t.me/${botUsername}?start=${telegramUser.id}`
+        : `https://t.me/${botUsername}?start=ref_guest`;
 
     useEffect(() => {
         fetchData();
