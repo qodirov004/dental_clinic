@@ -129,7 +129,7 @@ export function CustomerDetail({ customer: initialCustomer, onBack }: { customer
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-semibold text-destructive">Faol Qarzlar</p>
-                    <p className="text-2xl font-bold text-destructive mt-1">{(totalDebt / 1000000).toFixed(1)}M so'm</p>
+                    <p className="text-2xl font-bold text-destructive mt-1">{new Intl.NumberFormat('uz-UZ').format(totalDebt)} so'm</p>
                   </div>
                 </div>
               </CardContent>
@@ -213,7 +213,7 @@ export function CustomerDetail({ customer: initialCustomer, onBack }: { customer
                             <p className="text-sm text-muted-foreground">{new Date(invoice.created_at).toLocaleDateString("uz-UZ")}</p>
                           </div>
                           <div className="text-right">
-                            <p className="font-bold text-lg">{(Number(invoice.total_amount) / 1000).toFixed(0)}K</p>
+                            <p className="font-bold text-lg">{new Intl.NumberFormat('uz-UZ').format(Number(invoice.total_amount))} so'm</p>
                             <Badge variant={invoice.status === "PAID" ? "default" : "destructive"}>
                               {invoice.status === "PAID" ? "To'landi" : "Qarzdor"}
                             </Badge>

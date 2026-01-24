@@ -178,12 +178,30 @@ class VisitViewSet(viewsets.ModelViewSet):
                 )
             
             # Create Invoice for billing
-            from billing.models import Invoice
-            Invoice.objects.create(
+            from billing.models import Invoice, Payment
+            
+            payment_method = data.get('payment_method', 'DEBT')
+            invoice_status = 'UNPAID' if payment_method == 'DEBT' else 'PAID'
+            
+            invoice = Invoice.objects.create(
                 customer=visit.pet.customer,
                 total_amount=total_amount,
-                status='UNPAID'
+                status=invoice_status
             )
+            
+            # Create Payment record if not debt and amount > 0
+            if invoice_status == 'PAID' and float(total_amount) > 0:
+                method_map = {
+                    'CASH': 'CASH',
+                    'CARD': 'CARD',
+                    'CLICK': 'CLICK'
+                }
+                Payment.objects.create(
+                    invoice=invoice,
+                    amount=total_amount,
+                    method=method_map.get(payment_method, 'CASH'),
+                    date=timezone.now()
+                )
 
         # Send Telegram Notification with Feedback Request
         try:

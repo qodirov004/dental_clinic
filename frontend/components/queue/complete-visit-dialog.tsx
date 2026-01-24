@@ -25,7 +25,8 @@ export function CompleteVisitDialog(props: CompleteVisitDialogProps) {
         diagnosis: "",
         treatment_notes: "",
         follow_up_date: "",
-        total_amount: ""
+        total_amount: "",
+        payment_method: "CASH"
     })
 
     const handleFetchReceipt = async (id: number) => {
@@ -52,7 +53,8 @@ export function CompleteVisitDialog(props: CompleteVisitDialogProps) {
                 diagnosis: formData.diagnosis,
                 treatment_notes: formData.treatment_notes,
                 follow_up_date: formData.follow_up_date || null,
-                total_amount: formData.total_amount
+                total_amount: formData.total_amount,
+                payment_method: formData.payment_method
             }
 
             // Call complete endpoint
@@ -116,6 +118,20 @@ export function CompleteVisitDialog(props: CompleteVisitDialogProps) {
                                 onChange={(e) => setFormData({ ...formData, total_amount: e.target.value })}
                                 required
                             />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="payment_method">To'lov Turi</Label>
+                            <select
+                                id="payment_method"
+                                className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                value={formData.payment_method}
+                                onChange={(e) => setFormData({ ...formData, payment_method: e.target.value })}
+                            >
+                                <option value="CASH">Naqd (Cash)</option>
+                                <option value="CARD">Karta (Terminal)</option>
+                                <option value="CLICK">Click / Payme</option>
+                                <option value="DEBT">Qarz (Keyin to'lash)</option>
+                            </select>
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="follow_up">Keyingi kelish sanasi (Follow-up)</Label>
