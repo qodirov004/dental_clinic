@@ -689,11 +689,30 @@ async def web_app_data_handler(message: Message, state: FSMContext):
             
             await message.answer(receipt, parse_mode="HTML")
 
+
+
+            # Check Phone
+            telegram_id = str(message.from_user.id)
+            customer = await client.get_customer(telegram_id=telegram_id)
+            
+            if customer and customer.get('phone'):
+                await state.set_state(OrderState.confirm_existing_phone)
+                await message.answer(
+                    f"Sizning raqamingiz: {customer['phone']}\nAloqa uchun ushbu raqamni ishlataylikmi?",
+                    reply_markup=confirm_phone_keyboard()
+                )
+            else:
+                 await state.set_state(OrderState.waiting_for_phone)
+                 await message.answer("Aloqa uchun telefon raqam yuboring:", reply_markup=contact_keyboard())
+
+    except Exception as e:
+        logging.error(f"WebApp Error: {e}")
+        await message.answer("Xatolik yuz berdi.")
+
 # --- Rating Handler ---
 @dp.callback_query(F.data.startswith("rate_"))
 async def rate_handler(callback: CallbackQuery):
     try:
-        # data format: rate_{visit_id}_{rating}
         parts = callback.data.split("_")
         if len(parts) != 3:
             await callback.answer("Xatolik", show_alert=True)
@@ -717,24 +736,6 @@ async def rate_handler(callback: CallbackQuery):
     except Exception as e:
         logging.error(f"Rate handler error: {e}")
         await callback.answer("Xatolik yuz berdi")
-
-            # Check Phone
-            telegram_id = str(message.from_user.id)
-            customer = await client.get_customer(telegram_id=telegram_id)
-            
-            if customer and customer.get('phone'):
-                await state.set_state(OrderState.confirm_existing_phone)
-                await message.answer(
-                    f"Sizning raqamingiz: {customer['phone']}\nAloqa uchun ushbu raqamni ishlataylikmi?",
-                    reply_markup=confirm_phone_keyboard()
-                )
-            else:
-                 await state.set_state(OrderState.waiting_for_phone)
-                 await message.answer("Aloqa uchun telefon raqam yuboring:", reply_markup=contact_keyboard())
-
-    except Exception as e:
-        logging.error(f"WebApp Error: {e}")
-        await message.answer("Xatolik yuz berdi.")
 
 @dp.message(OrderState.confirm_existing_phone)
 async def confirm_existing_phone_handler(message: Message, state: FSMContext):
