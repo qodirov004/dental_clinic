@@ -16,7 +16,7 @@ import confetti from 'canvas-confetti';
 const LuckyTowerPage = () => {
     const navigate = useNavigate();
     const [balance, setBalance] = useState(0);
-    const [spins, setSpins] = useState(0);
+    const [spinCount, setSpinCount] = useState(0);
     const [isSpinning, setIsSpinning] = useState(false);
     const [winningPrizeId, setWinningPrizeId] = useState<number | undefined>(undefined);
     const [wonPrize, setWonPrize] = useState<any>(null);
@@ -58,7 +58,7 @@ const LuckyTowerPage = () => {
         try {
             const res = await GamesAPI.getWallet();
             setBalance(res.data.balance || 0);
-            setSpins(res.data.spins || 0);
+            setSpinCount(res.data.spins || 0);
         } catch (error) {
             console.error("Error fetching wallet:", error);
         }
@@ -136,7 +136,7 @@ const LuckyTowerPage = () => {
                     <Coins className="w-4 h-4 text-blue-500 fill-blue-500" />
                     <div className="flex flex-col items-end leading-none">
                         <span className="font-bold text-sm tracking-wide text-blue-700">{balance.toLocaleString()}</span>
-                        {spins > 0 && <span className="text-[10px] text-blue-500 font-medium">{spins} Free Spins</span>}
+                        {spinCount > 0 && <span className="text-[10px] text-blue-500 font-medium">{spinCount} Free Spins</span>}
                     </div>
                 </div>
                 {/* <div className="w-10"></div> */}
@@ -166,14 +166,14 @@ const LuckyTowerPage = () => {
                 <div className="absolute bottom-24 w-full px-6 max-w-sm z-20">
                     <button
                         onClick={handleSpin}
-                        disabled={isSpinning || spins <= 0}
+                        disabled={isSpinning || spinCount <= 0}
                         className={clsx(
                             "w-full h-16 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black text-xl tracking-wider shadow-xl shadow-blue-500/20",
                             "flex items-center justify-center gap-3 transition-all active:scale-95 hover:shadow-2xl hover:shadow-blue-500/40",
-                            (isSpinning || spins <= 0) && "opacity-80 cursor-not-allowed scale-[0.98] saturate-50"
+                            (isSpinning || spinCount <= 0) && "opacity-80 cursor-not-allowed scale-[0.98] saturate-50"
                         )}
                     >
-                        <span>{spins > 0 ? "FREE SPIN" : "SPIN"}</span>
+                        <span>{spinCount > 0 ? "FREE SPIN" : "SPIN"}</span>
                     </button>
                 </div>
 
