@@ -105,13 +105,8 @@ export const getTelegramUser = () => {
   const tgUser = (window as any).Telegram?.WebApp?.initDataUnsafe?.user;
   if (tgUser) return tgUser;
 
-  // Fallback to specific test user ID as requested by user
-  return {
-    id: 7102675435,
-    first_name: "Test",
-    last_name: "User",
-    username: "test_user_7102675435"
-  };
+  // Return null if not in Telegram environment
+  return null;
 };
 
 export const hapticFeedback = (type: 'light' | 'medium' | 'heavy' | 'success' | 'error' | 'warning' | 'selection') => {

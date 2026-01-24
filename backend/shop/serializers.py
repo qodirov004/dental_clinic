@@ -65,8 +65,8 @@ class OrderSerializer(serializers.ModelSerializer):
 
         
         # Default to user's requested ID for testing/web app
-        if not telegram_id and source == 'TELEGRAM_BOT':
-            telegram_id = '7102675435'
+        # if not telegram_id and source == 'TELEGRAM_BOT':
+        #     telegram_id = '7102675435'
 
         # Look up customer by telegram_id if not already provided
         if telegram_id and not validated_data.get('customer'):
