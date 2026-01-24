@@ -500,17 +500,13 @@ async def referral_handler(message: Message):
     # If customer retrieved via API has no referral_code, we might need to trigger an update.
     # However, Customer model save() method auto-generates it.
     
-    ref_code = customer.get('referral_code')
-    if not ref_code:
-        # Try to trigger update (hacky way to force save() if needed, but save() is on model)
-        # Assuming backend handles it. If not, we instruct user.
-        await message.answer("Referal kodingiz shakllanmoqda... Iltimos birozdan so'ng qayta urining.")
-        return
-
-    bot_info = await message.bot.get_me()
-    bot_username = bot_info.username
+    # Use Telegram ID as unique referral code
+    user_id = message.from_user.id
     
-    ref_link = f"https://t.me/{bot_username}?start={ref_code}"
+    bot_info = await message.bot.get_me()
+    bot_username = bot_info.username or "pet_shopuz_bot"
+    
+    ref_link = f"https://t.me/{bot_username}?start={user_id}"
     
     text = (
         f"🎉 <b>Do'stlarni taklif qiling va Spin yutib oling!</b>\n\n"
