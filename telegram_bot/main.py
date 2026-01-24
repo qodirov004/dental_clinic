@@ -67,8 +67,12 @@ class BackendClient:
                 
                 if resp.status == 200:
                     data = await resp.json()
-                    results = data.get('results', data)
-                    if results and isinstance(results, list) and len(results) > 0:
+                    if isinstance(data, list):
+                        results = data
+                    else:
+                        results = data.get('results', [])
+                    
+                    if results and len(results) > 0:
                         return results[0]
         except Exception as e:
             logging.error(f"API Error get_customer: {e}")
