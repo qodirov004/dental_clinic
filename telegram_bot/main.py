@@ -473,13 +473,68 @@ async def my_orders_handler(message: Message):
         
     await message.answer(text, parse_mode="HTML")
 
+@dp.message(F.text == "🔗 Referal")
+async def referral_handler(message: Message):
+    telegram_id = str(message.from_user.id)
+    customer = await client.get_customer(telegram_id=telegram_id)
+    
+    if not customer:
+        webapp_url = await client.get_system_setting('webapp_url')
+        await message.answer("Referal tizimidan foydalanish uchun avval ro'yxatdan o'ting.", reply_markup=guest_menu(webapp_url))
+        return
+
+    # Ensure referral code exists via API
+    # Since we can't 'save' to API easily if backend doesn't support auto-generating on read,
+    # we assume backend Customer model generates it on save. 
+    # If customer retrieved via API has no referral_code, we might need to trigger an update.
+    # However, Customer model save() method auto-generates it.
+    
+    ref_code = customer.get('referral_code')
+    if not ref_code:
+        # Try to trigger update (hacky way to force save() if needed, but save() is on model)
+        # Assuming backend handles it. If not, we instruct user.
+        await message.answer("Referal kodingiz shakllanmoqda... Iltimos birozdan so'ng qayta urining.")
+        return
+
+    bot_info = await message.bot.get_me()
+    bot_username = bot_info.username
+    
+    ref_link = f"https://t.me/{bot_username}?start={ref_code}"
+    
+    text = (
+        f"🎉 <b>Do'stlarni taklif qiling va Spin yutib oling!</b>\n\n"
+        f"Sizning referal havolangiz:\n"
+        f"<code>{ref_link}</code>\n\n"
+        f"Har bir taklif qilingan do'stingiz uchun 1 ta bepul Spin beriladi! 🎰"
+    )
+    
+    # Share URL
+    from urllib.parse import quote
+    share_text = f"Assalomu alaykum! {customer['name']} sizni Vettakhirov klinikasining botiga taklif qilmoqda. Ro'yxatdan o'ting va sovg'alar yutib oling!"
+    share_url = f"https://t.me/share/url?url={ref_link}&text={quote(share_text)}"
+    
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="⤴️ Do'stlarga ulashish", url=share_url)]
+    ])
+    
+    await message.answer(text, reply_markup=kb, parse_mode="HTML")
+
 @dp.message(F.text == "📞 Bog'lanish")
 async def contact_info_handler(message: Message):
+    # Fetch dynamic message from backend settings
+    contact_msg = await client.get_system_setting('contact_message')
+    
+    if not contact_msg:
+        # Default fallback if setting not found
+        contact_msg = (
+            "📞 <b>Biz bilan bog'lanish:</b>\n\n"
+            "📍 Manzil: Toshkent sh., Mirzo Ulug'bek tumani\n"
+            "☎️ Telefon: +998 90 123 45 67\n"
+            "🌐 Sayt: vet-clinic.uz"
+        )
+    
     text = (
-        "📞 <b>Biz bilan bog'lanish:</b>\n\n"
-        "📍 Manzil: Toshkent sh., Mirzo Ulug'bek tumani\n"
-        "☎️ Telefon: +998 90 123 45 67\n"
-        "🌐 Sayt: vet-clinic.uz\n\n"
+        f"{contact_msg}\n\n"
         "Bot orqali xabar yozishingiz ham mumkin. Savolingiz bo'lsa, quyidagi tugmani bosing:"
     )
     kb = InlineKeyboardMarkup(inline_keyboard=[
