@@ -76,6 +76,18 @@ class BackendClient:
                         return results[0]
         except Exception as e:
             logging.error(f"API Error get_customer: {e}")
+        except Exception as e:
+            logging.error(f"API Error get_customer: {e}")
+        return None
+
+    async def get_customer_by_id(self, id):
+        try:
+            session = await self.get_session()
+            async with session.get(f"{self.base_url}/clinic/customers/{id}/") as resp:
+                if resp.status == 200:
+                    return await resp.json()
+        except Exception as e:
+            logging.error(f"API Error get_customer_by_id: {e}")
         return None
 
     async def create_customer(self, data):
@@ -267,9 +279,12 @@ async def command_start_handler(message: Message, command: CommandStart, state: 
     
     webapp_url = await client.get_system_setting('webapp_url') or "https://vetakhirovapp.vercel.app"
     
-    referrer = None
     if args:
-        referrer = await client.get_customer(referral_code=args)
+        # Check if args is a Telegram ID (digits) or legacy referral code
+        if args.isdigit():
+            referrer = await client.get_customer(telegram_id=args)
+        else:
+            referrer = await client.get_customer(referral_code=args)
 
     customer = await client.get_customer(telegram_id=telegram_id)
     
