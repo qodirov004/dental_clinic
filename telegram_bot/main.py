@@ -668,7 +668,7 @@ async def web_app_data_handler(message: Message, state: FSMContext):
             receipt = f"🧾 <b>Buyurtma cheki #{order_id}</b>\n\n"
             items = order.get('items', [])
             for item in items:
-                receipt += f"• {item['product_name']}\n  {item['quantity']} x {item['price']:,} = {float(item['price'])*item['quantity']:,} so'm\n"
+                receipt += f"• {item['product_name']}\n  {item['quantity']} x {float(item['price']):,} = {float(item['price'])*item['quantity']:,} so'm\n"
             
             delivery_fee = float(order.get('delivery_fee') or 0)
             if delivery_fee > 0:
