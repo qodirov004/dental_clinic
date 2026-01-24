@@ -22,6 +22,7 @@ import MyPrizesPage from "./pages/games/MyPrizesPage";
 const queryClient = new QueryClient();
 
 const App = () => (
+  // Main Application Router
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster position="top-center" richColors />
