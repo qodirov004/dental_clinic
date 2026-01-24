@@ -155,7 +155,13 @@ class VisitViewSet(viewsets.ModelViewSet):
         treatment_notes = data.get('treatment_notes', '')
         diagnosis = data.get('diagnosis', '')
         follow_up_date = data.get('follow_up_date')
-        total_amount = data.get('total_amount', 0)
+        follow_up_date = data.get('follow_up_date')
+        
+        raw_amount = data.get('total_amount')
+        try:
+            total_amount = float(raw_amount) if raw_amount else 0
+        except ValueError:
+            total_amount = 0
 
         with transaction.atomic():
             visit.status = 'COMPLETED'
