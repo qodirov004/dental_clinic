@@ -58,7 +58,13 @@ class BackendClient:
             if phone: params['phone'] = phone
             if referral_code: params['referral_code'] = referral_code
 
-            async with session.get(f"{self.base_url}/clinic/customers/", params=params) as resp:
+            url = f"{self.base_url}/clinic/customers/"
+            logging.info(f"GET Request: {url} Params: {params}")
+            
+            async with session.get(url, params=params) as resp:
+                text = await resp.text()
+                logging.info(f"GET Response {resp.status}: {text[:200]}")
+                
                 if resp.status == 200:
                     data = await resp.json()
                     results = data.get('results', data)
@@ -67,22 +73,21 @@ class BackendClient:
         except Exception as e:
             logging.error(f"API Error get_customer: {e}")
         return None
-            
-    async def get_customer_by_id(self, customer_id):
-        try:
-            session = await self.get_session()
-            async with session.get(f"{self.base_url}/clinic/customers/{customer_id}/") as resp:
-                if resp.status == 200: return await resp.json()
-        except Exception: pass
-        return None
 
     async def create_customer(self, data):
         try:
             session = await self.get_session()
-            async with session.post(f"{self.base_url}/clinic/customers/", json=data) as resp:
-                if resp.status in [200, 201]: return await resp.json()
-                error_text = await resp.text()
-                logging.error(f"Customer create failed: {error_text}")
+            url = f"{self.base_url}/clinic/customers/"
+            logging.info(f"POST Request: {url} Data: {data}")
+            
+            async with session.post(url, json=data) as resp:
+                text = await resp.text()
+                logging.info(f"POST Response {resp.status}: {text[:200]}")
+                
+                if resp.status in [200, 201]: 
+                    return await resp.json()
+                
+                logging.error(f"Customer create failed: {text}")
                 return None
         except Exception as e:
             logging.error(f"API Error create_customer: {e}")
@@ -552,7 +557,8 @@ async def my_pets_handler(message: Message):
     
     webapp_url = await client.get_system_setting('webapp_url') or "https://vetakhirovapp.vercel.app"
     if not customer:
-        await message.answer("Iltimos, avval ro'yxatdan o'ting", reply_markup=guest_menu(webapp_url))
+        debug_msg = f"Iltimos, avval ro'yxatdan o'ting\n\nDEBUG: ID={telegram_id} topilmadi. Backend: {BACKEND_URL}"
+        await message.answer(debug_msg, reply_markup=guest_menu(webapp_url))
         return
 
     pets = await client.get_pets(customer['id'])
