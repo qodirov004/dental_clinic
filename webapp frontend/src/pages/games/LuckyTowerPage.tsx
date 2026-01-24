@@ -14,6 +14,7 @@ import confetti from 'canvas-confetti';
 
 
 const LuckyTowerPage = () => {
+    // Force rebuild v2
     const navigate = useNavigate();
     const [balance, setBalance] = useState(0);
     const [spinCount, setSpinCount] = useState(0);
