@@ -120,7 +120,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: string) => vo
           <div className="absolute right-0 top-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16 transition-transform group-hover:scale-110" />
           <CardContent className="pt-8 relative z-10 flex justify-between items-center">
             <div>
-              <p className="text-purple-100 font-medium mb-1 text-sm">Ro'yxatdagi Hayvonlar</p>
+              <p className="text-purple-100 font-medium mb-1 text-sm">Ro'yxatdagi Bemorlar</p>
               <p className="text-4xl font-bold">{stats?.total_pets || 0}</p>
             </div>
             <div className="bg-white/20 p-3 rounded-xl backdrop-blur-sm">

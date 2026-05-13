@@ -27,21 +27,10 @@ function DashboardGuard() {
 }
 
 function DashboardContent() {
-  const { role } = useAuth()
-  const [activeTab, setActiveTab] = useState("")
+  const [activeTab, setActiveTab] = useState("dashboard")
   const [sidebarOpen, setSidebarOpen] = useState(true)
 
-  useEffect(() => {
-    if (role === "SHOP") {
-      setActiveTab("shop-dashboard")
-    } else if (role === "ADMIN") {
-      setActiveTab("dashboard") // Admins start at Clinic but can switch
-    } else {
-      setActiveTab("dashboard")
-    }
-  }, [role])
-
-  if (!activeTab) return null // Prevent flashing wrong content
+  if (!activeTab) return null
 
   return (
     <div className="flex h-screen bg-background">

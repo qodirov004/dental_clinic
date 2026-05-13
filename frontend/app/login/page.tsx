@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation"
 import { useAuth } from "@/components/auth-context"
 import { api } from "@/services/api"
 import { toast } from "sonner"
-import { Stethoscope, PawPrint, Lock, User } from "lucide-react"
+import { Stethoscope, ShoppingBag, Lock, User } from "lucide-react"
 
 export default function LoginPage() {
     const [username, setUsername] = useState("")
@@ -50,29 +50,23 @@ export default function LoginPage() {
                         <div className="p-3 bg-white/10 rounded-xl backdrop-blur-sm border border-white/20">
                             <Stethoscope className="w-8 h-8 text-blue-400" />
                         </div>
-                        <h1 className="text-3xl font-bold tracking-tight">Vettakhirov CRM</h1>
+                        <h1 className="text-3xl font-bold tracking-tight">Dental CRM</h1>
                     </div>
 
                     <h2 className="text-4xl font-extrabold leading-tight">
-                        Hayvonlar salomatligi ishonchli qo'llarda
+                        Tishlar salomatligi ishonchli qo'llarda
                     </h2>
                     <p className="text-lg text-slate-300">
-                        Klinika boshqaruvi, Pet Shop savdosi va mijozlar bilan ishlash uchun yagona professional tizim.
+                        Klinika boshqaruvi va bemorlar bilan ishlash uchun yagona professional tizim.
                     </p>
 
                     {/* Features List */}
-                    <div className="grid grid-cols-2 gap-4 mt-8 pt-8 border-t border-white/10">
-                        <div className="flex items-center gap-3">
-                            <div className="p-2 bg-blue-500/20 rounded-lg">
-                                <PawPrint className="w-5 h-5 text-blue-400" />
-                            </div>
-                            <span className="font-medium text-slate-200">Pet Shop & Savdo</span>
-                        </div>
+                    <div className="grid grid-cols-1 gap-4 mt-8 pt-8 border-t border-white/10">
                         <div className="flex items-center gap-3">
                             <div className="p-2 bg-green-500/20 rounded-lg">
                                 <Stethoscope className="w-5 h-5 text-green-400" />
                             </div>
-                            <span className="font-medium text-slate-200">Klinika & Bemorlar</span>
+                            <span className="font-medium text-slate-200">Stomatologiya & Bemorlar</span>
                         </div>
                     </div>
                 </div>
@@ -143,7 +137,7 @@ export default function LoginPage() {
                     </form>
 
                     <p className="text-center text-sm text-slate-400">
-                        &copy; {new Date().getFullYear()} Vettakhirov Clinic. Barcha huquqlar himoyalangan.
+                        &copy; {new Date().getFullYear()} Dental Clinic. Barcha huquqlar himoyalangan.
                     </p>
                 </div>
             </div>

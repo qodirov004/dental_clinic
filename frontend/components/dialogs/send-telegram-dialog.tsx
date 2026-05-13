@@ -58,7 +58,7 @@ export function SendTelegramDialog({
     const templates = [
         {
             label: "Ko'rikdan o'tish eslatmasi",
-            text: "🏥 Hurmatli mijoz, hayvonchangizni ko'rikdan o'tish vaqti yaqinlashdi. Iltimos, klinikamizga tashrif buyuring."
+            text: "🏥 Hurmatli mijoz, ko'rikdan o'tish vaqtingiz yaqinlashdi. Iltimos, klinikamizga tashrif buyuring."
         },
         {
             label: "Qarz haqida ogohlantirish",
@@ -66,7 +66,7 @@ export function SendTelegramDialog({
         },
         {
             label: "Vaksina eslatmasi",
-            text: "💉 Hurmatli mijoz, hayvonchangizga vaksina qilish muddati yaqinlashdi. Iltimos, klinikaga tashrif buyuring."
+            text: "💉 Hurmatli mijoz, muolaja qilish muddati yaqinlashdi. Iltimos, klinikaga tashrif buyuring."
         }
     ]
 

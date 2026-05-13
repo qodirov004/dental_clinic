@@ -99,7 +99,7 @@ export function DebtView() {
             <div className="relative">
               <Search className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
               <Input
-                placeholder="Qidirish: mijoz ismi yoki hayvon laqabi..."
+                placeholder="Qidirish: mijoz ismi yoki bemor ismi..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"

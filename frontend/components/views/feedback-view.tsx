@@ -70,7 +70,7 @@ export function FeedbackView() {
                             <TableRow>
                                 <TableHead>Sana</TableHead>
                                 <TableHead>Mijoz</TableHead>
-                                <TableHead>Hayvon</TableHead>
+                                <TableHead>Bemor</TableHead>
                                 <TableHead>Baho</TableHead>
                                 <TableHead>Izoh</TableHead>
                             </TableRow>

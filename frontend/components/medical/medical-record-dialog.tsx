@@ -76,7 +76,7 @@ export function MedicalRecordDialog({ open, onOpenChange, onSuccess, record, pet
                                 <SelectItem value="DIAGNOSIS">Tashxis</SelectItem>
                                 <SelectItem value="TREATMENT">Dori/Muolaja</SelectItem>
                                 <SelectItem value="SURGERY">Jarrohlik</SelectItem>
-                                <SelectItem value="VACCINATION">Emlash</SelectItem>
+                                <SelectItem value="VACCINATION">Muolaja</SelectItem>
                                 <SelectItem value="OTHER">Boshqa</SelectItem>
                             </SelectContent>
                         </Select>

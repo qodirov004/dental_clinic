@@ -83,7 +83,7 @@ export function QueueReception() {
 
   const handleAddQueue = async () => {
     if (!selectedPet) {
-      toast.error("Hayvonni tanlang")
+      toast.error("Bemorni tanlang")
       return
     }
     const purpose = (document.getElementById("purpose-input") as HTMLInputElement)?.value || "Checkup"
@@ -180,7 +180,7 @@ export function QueueReception() {
             <div className="flex-1">
               <Select value={selectedPet} onValueChange={setSelectedPet}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Hayvonni va egasini tanlang" />
+                  <SelectValue placeholder="Bemor va egasini tanlang" />
                 </SelectTrigger>
                 <SelectContent>
                   {pets.map(pet => (

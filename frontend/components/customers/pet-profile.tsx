@@ -16,7 +16,7 @@ export function PetProfile({ pet, customer, onBack }: { pet: Pet; customer: Cust
         <div className="flex-1">
           <h1 className="text-3xl font-bold">{pet.name}</h1>
           <p className="text-muted-foreground">
-            {customer.name}'ning hayvoni | Ro'yxatga olingan: {(pet as any).created_at || (pet as any).createdAt ? new Date((pet as any).created_at || (pet as any).createdAt).toLocaleDateString("uz-UZ") : "Nomalum"}
+            {customer.name}'ning bemori | Ro'yxatga olingan: {(pet as any).created_at || (pet as any).createdAt ? new Date((pet as any).created_at || (pet as any).createdAt).toLocaleDateString("uz-UZ") : "Nomalum"}
           </p>
         </div>
         <Button variant="outline" size="sm" className="gap-2">
@@ -28,23 +28,21 @@ export function PetProfile({ pet, customer, onBack }: { pet: Pet; customer: Cust
       {/* Pet Info Card */}
       <Card>
         <CardHeader>
-          <CardTitle>Hayvon Ma'lumoti</CardTitle>
+          <CardTitle>Bemor Ma'lumoti</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-2 md:grid-cols-3 gap-6">
           <div>
-            <p className="text-sm text-muted-foreground">Turi</p>
+            <p className="text-sm text-muted-foreground">Jinsi</p>
             <p className="font-semibold text-lg">
-              {pet.species === "it"
-                ? "It"
-                : pet.species === "mushuk"
-                  ? "Mushuk"
-                  : pet.species === "qush"
-                    ? "Qush"
-                    : "Boshqa"}
+              {pet.gender === "M"
+                ? "Erkak"
+                : pet.gender === "F"
+                  ? "Ayol"
+                  : "Nomalum"}
             </p>
           </div>
           <div>
-            <p className="text-sm text-muted-foreground">Breed</p>
+            <p className="text-sm text-muted-foreground">Tug'ilgan yili / Izoh</p>
             <p className="font-semibold text-lg">{pet.breed || "Belgilanmagan"}</p>
           </div>
           <div>
@@ -77,7 +75,7 @@ export function PetProfile({ pet, customer, onBack }: { pet: Pet; customer: Cust
         <TabsList>
           <TabsTrigger value="history">Tibbiy Tarix</TabsTrigger>
           <TabsTrigger value="visits">Qabullar</TabsTrigger>
-          <TabsTrigger value="vaccines">Emlarga</TabsTrigger>
+          <TabsTrigger value="vaccines">Muolajalar</TabsTrigger>
         </TabsList>
 
         <TabsContent value="history">
@@ -179,14 +177,14 @@ export function PetProfile({ pet, customer, onBack }: { pet: Pet; customer: Cust
         <TabsContent value="vaccines">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Emlash Tarixi</CardTitle>
+              <CardTitle>Muolajalar Tarixi</CardTitle>
               <Button size="sm" className="gap-2">
-                <Syringe className="w-4 h-4" />
-                Yangi Emlash
+                <Plus className="w-4 h-4" />
+                Yangi Muolaja
               </Button>
             </CardHeader>
             <CardContent>
-              <p className="text-muted-foreground text-center py-8">Emlash yozilmagan</p>
+              <p className="text-muted-foreground text-center py-8">Muolajalar yozilmagan</p>
             </CardContent>
           </Card>
         </TabsContent>

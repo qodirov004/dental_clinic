@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { api } from "@/services/api"
 import { initTTS } from "@/lib/tts"
 
-type Role = "CLINIC" | "SHOP" | "ADMIN" | null
+type Role = "CLINIC" | "ADMIN" | null
 
 interface User {
     id: number
@@ -47,14 +47,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const res = await api.get("/users/users/me/")
             setUser(res.data)
 
-            // Map backend role to frontend role
-            // Backend: ADMIN, VETERINARIAN, RECEPTIONIST, SHOP_MANAGER
-            // Frontend: CLINIC, SHOP
-            if (res.data.role === "SHOP_MANAGER") {
-                setRole("SHOP")
-            } else if (res.data.role === "ADMIN") {
+            // Mapping backend roles
+            if (res.data.role === "ADMIN") {
                 setRole("ADMIN")
             } else {
+                // DOCTOR, RECEPTIONIST, etc are part of the CLINIC module
                 setRole("CLINIC")
             }
         } catch (e) {

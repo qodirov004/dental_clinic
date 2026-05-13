@@ -148,7 +148,7 @@ export function MedicalView() {
                   <div className="flex-1">
                     <CardTitle className="text-lg">{pet.name}</CardTitle>
                     <CardDescription>
-                      {pet.breed || pet.species} • {pet.age} yosh • {pet.customer_name}
+                      {pet.age} yosh • {pet.customer_name}
                     </CardDescription>
                   </div>
                   <Badge variant="outline">{pet.medicalRecords?.length || 0} ta yozuv</Badge>
@@ -208,7 +208,7 @@ function MedicalRecordDetail({ pet, onBack }: { pet: any; onBack: () => void }) 
     DIAGNOSIS: "Tashxis",
     TREATMENT: "Muolaja",
     SURGERY: "Jarrohlik",
-    VACCINATION: "Emlash",
+    VACCINATION: "Muolaja",
     OTHER: "Boshqa",
   }
 
@@ -223,7 +223,7 @@ function MedicalRecordDetail({ pet, onBack }: { pet: any; onBack: () => void }) 
           <div>
             <h1 className="text-3xl font-bold">{pet.name}</h1>
             <p className="text-muted-foreground">
-              {pet.breed || pet.species} • {pet.age} yosh • {records.length} ta tarix
+              {pet.age} yosh • {records.length} ta tarix
             </p>
           </div>
         </div>

@@ -45,12 +45,12 @@ export function CustomerDetail({ customer: initialCustomer, onBack }: { customer
   }
 
   const handleDeletePet = async (petId: string) => {
-    const message = "Haqiqatan ham ushbu hayvonni o'chirib tashlamoqchimisiz?";
+    const message = "Haqiqatan ham ushbu bemorni o'chirib tashlamoqchimisiz?";
 
     const proceed = async () => {
       try {
         await ClinicAPI.deletePet(petId)
-        toast.success("Hayvon o'chirildi")
+        toast.success("Bemor o'chirildi")
         fetchDetails()
       } catch (e) {
         toast.error("Xatolik yuz berdi")
@@ -142,12 +142,12 @@ export function CustomerDetail({ customer: initialCustomer, onBack }: { customer
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
-                <CardTitle>Hayvonlar ({customer.pets?.length || 0})</CardTitle>
+                <CardTitle>Bemorlar ({customer.pets?.length || 0})</CardTitle>
                 <CardDescription>Bemorlar ro'yxati</CardDescription>
               </div>
               <Button size="sm" onClick={() => { setEditPet(null); setIsPetDialogOpen(true); }} className="gap-2">
                 <Plus className="w-4 h-4" />
-                Yangi Hayvon
+                Yangi Bemor
               </Button>
             </CardHeader>
             <CardContent>
@@ -160,10 +160,10 @@ export function CustomerDetail({ customer: initialCustomer, onBack }: { customer
                     <div className="flex items-start justify-between mb-3 cursor-pointer" onClick={() => setSelectedPet(pet)}>
                       <div>
                         <h3 className="font-semibold text-lg">{pet.name}</h3>
-                        <p className="text-sm text-muted-foreground">{pet.breed || pet.species}</p>
+                        <p className="text-sm text-muted-foreground">{pet.age} yosh</p>
                       </div>
                       <span className="text-2xl">
-                        {pet.species === "it" ? "🐕" : pet.species === "mushuk" ? "🐱" : "🐾"}
+                        👤
                       </span>
                     </div>
                     <div className="space-y-1 text-sm border-t pt-3 mt-3 cursor-pointer" onClick={() => setSelectedPet(pet)}>
@@ -183,7 +183,7 @@ export function CustomerDetail({ customer: initialCustomer, onBack }: { customer
                 ))}
                 {(!customer.pets || customer.pets.length === 0) && (
                   <div className="col-span-full py-8 text-center text-muted-foreground border-2 border-dashed rounded-lg">
-                    Hayvonlar yo'q
+                    Bemorlar yo'q
                   </div>
                 )}
               </div>

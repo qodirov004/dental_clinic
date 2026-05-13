@@ -116,7 +116,7 @@ export default function ShopPage() {
     return (
         <div className="min-h-screen bg-gray-50 pb-20">
             <header className="bg-white p-4 sticky top-0 z-10 shadow-sm flex items-center justify-between">
-                <h1 className="text-xl font-bold">Vettakhirov Pet Shop</h1>
+                <h1 className="text-xl font-bold">Dental Shop</h1>
                 {totalItems > 0 && (
                     <Badge className="bg-primary text-white">
                         {totalItems} dona | {totalPrice.toLocaleString()} UZS

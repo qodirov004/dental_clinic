@@ -42,7 +42,7 @@ export function QueueTVDisplay() {
       {/* Header */}
       <div className="flex justify-between items-center mb-6 px-4 bg-white/5 p-4 rounded-xl backdrop-blur-md">
         <div>
-          <h1 className="text-4xl font-black tracking-tighter text-blue-400">VETCLINIC <span className="text-white">PRO</span></h1>
+          <h1 className="text-4xl font-black tracking-tighter text-blue-400">DENTALCLINIC <span className="text-white">PRO</span></h1>
           <p className="text-blue-200/60 font-medium">NAVABAT TIZIMI</p>
         </div>
         <div className="text-right">
@@ -134,7 +134,7 @@ export function QueueTVDisplay() {
       {/* Footer ticker or info */}
       <div className="mt-6 pt-4 border-t border-white/10 flex justify-between items-center text-white/40 text-sm font-medium tracking-wide">
         <div className="flex gap-6">
-          <p>📍 VetClinic Pro - Veterinary Center</p>
+          <p>📍 DentalClinic Pro - Dental Center</p>
           <p>📞 +998 00 000 00 00</p>
         </div>
         <p className="animate-pulse">● Live System Active</p>

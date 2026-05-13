@@ -13,7 +13,7 @@ export function PetDialog({ open, onOpenChange, onSuccess, pet, customerId }: an
     const [loading, setLoading] = useState(false)
     const [formData, setFormData] = useState({
         name: "",
-        species: "",
+        species: "Inson",
         breed: "",
         birth_date: "",
         gender: "M",
@@ -26,7 +26,7 @@ export function PetDialog({ open, onOpenChange, onSuccess, pet, customerId }: an
         if (pet) {
             setFormData({
                 name: pet.name,
-                species: pet.species || "",
+                species: pet.species || "Inson",
                 breed: pet.breed || "",
                 birth_date: pet.birth_date || "",
                 gender: pet.gender || "M",
@@ -37,7 +37,7 @@ export function PetDialog({ open, onOpenChange, onSuccess, pet, customerId }: an
         } else {
             setFormData({
                 name: "",
-                species: "it",
+                species: "Inson",
                 breed: "",
                 birth_date: "",
                 gender: "M",
@@ -55,10 +55,10 @@ export function PetDialog({ open, onOpenChange, onSuccess, pet, customerId }: an
             const payload = { ...formData, customer: customerId }
             if (pet) {
                 await ClinicAPI.updatePet(pet.id, payload)
-                toast.success("Hayvon ma'lumotlari yangilandi")
+                toast.success("Bemor ma'lumotlari yangilandi")
             } else {
                 await ClinicAPI.createPet(payload)
-                toast.success("Yangi hayvon qo'shildi")
+                toast.success("Yangi bemor qo'shildi")
             }
             onSuccess()
             onOpenChange(false)
@@ -73,9 +73,9 @@ export function PetDialog({ open, onOpenChange, onSuccess, pet, customerId }: an
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="max-w-2xl">
                 <DialogHeader>
-                    <DialogTitle>{pet ? "Hayvonni tahrirlash" : "Yangi hayvon qo'shish"}</DialogTitle>
+                    <DialogTitle>{pet ? "Bemorni tahrirlash" : "Yangi bemor qo'shish"}</DialogTitle>
                     <DialogDescription>
-                        {pet ? "Hayvon ma'lumotlarini o'zgartiring" : "Yangi hayvon ma'lumotlarini to'ldiring"}
+                        {pet ? "Bemor ma'lumotlarini o'zgartiring" : "Yangi bemor ma'lumotlarini to'ldiring"}
                     </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleSubmit} className="space-y-4">
@@ -96,28 +96,23 @@ export function PetDialog({ open, onOpenChange, onSuccess, pet, customerId }: an
                                     <SelectValue placeholder="Jinsi" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="M">Erkak (M)</SelectItem>
-                                    <SelectItem value="F">Urg'ochi (F)</SelectItem>
+                                    <SelectItem value="M">Erkak</SelectItem>
+                                    <SelectItem value="F">Ayol</SelectItem>
                                     <SelectItem value="UNKNOWN">Noma'lum</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="species">Turi</Label>
-                            <Select value={formData.species} onValueChange={v => setFormData({ ...formData, species: v })}>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Turi" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="it">It</SelectItem>
-                                    <SelectItem value="mushuk">Mushuk</SelectItem>
-                                    <SelectItem value="qush">Qush</SelectItem>
-                                    <SelectItem value="boshqa">Boshqa</SelectItem>
-                                </SelectContent>
-                            </Select>
+                            <Label htmlFor="species">Kategoriya / Izoh</Label>
+                            <Input
+                                id="species"
+                                value={formData.species}
+                                onChange={e => setFormData({ ...formData, species: e.target.value })}
+                                placeholder="Masalan: Doimiy mijoz"
+                            />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="breed">Breed (Zoti)</Label>
+                            <Label htmlFor="breed">Pasport / ID Card</Label>
                             <Input
                                 id="breed"
                                 value={formData.breed}
@@ -144,7 +139,7 @@ export function PetDialog({ open, onOpenChange, onSuccess, pet, customerId }: an
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="color">Rangi</Label>
+                            <Label htmlFor="color">Qon guruhi</Label>
                             <Input
                                 id="color"
                                 value={formData.color}
@@ -152,7 +147,7 @@ export function PetDialog({ open, onOpenChange, onSuccess, pet, customerId }: an
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="microchip">Microchip</Label>
+                            <Label htmlFor="microchip">ID Raqami</Label>
                             <Input
                                 id="microchip"
                                 value={formData.microchip}

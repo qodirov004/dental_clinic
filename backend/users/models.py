@@ -14,9 +14,9 @@ class SystemSettings(models.Model):
 class User(AbstractUser):
     class Role(models.TextChoices):
         ADMIN = "ADMIN", "Admin"
-        VETERINARIAN = "VETERINARIAN", "Veterinarian"
-        RECEPTIONIST = "RECEPTIONIST", "Receptionist"
-        SHOP_MANAGER = "SHOP_MANAGER", "Shop Manager"
+        DOCTOR = "DOCTOR", "Shifokor (Stomatolog)"
+        RECEPTIONIST = "RECEPTIONIST", "Registrator"
+        ASSISTANT = "ASSISTANT", "Yordamchi"
 
     role = models.CharField(max_length=50, choices=Role.choices, default=Role.ADMIN)
 

@@ -111,9 +111,9 @@ export function CustomersView() {
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Mijozlar va Hayvonlar</h1>
+          <h1 className="text-3xl font-bold">Mijozlar va Bemorlar</h1>
           <p className="text-muted-foreground">
-            Umumiy {stats.totalCustomers} mijoz, {stats.totalPets} hayvon
+            Umumiy {stats.totalCustomers} mijoz, {stats.totalPets} bemor
           </p>
         </div>
         <Button onClick={() => { setEditCustomer(null); setIsDialogOpen(true); }} className="bg-primary hover:bg-primary/90 gap-2">
@@ -139,7 +139,7 @@ export function CustomersView() {
           <CardContent className="pt-6">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Jami Hayvonlar</p>
+                <p className="text-sm text-muted-foreground">Jami Bemorlar</p>
                 <p className="text-2xl font-bold mt-1">{stats.totalPets}</p>
               </div>
               <Users className="w-5 h-5 text-blue-500" />
@@ -227,7 +227,7 @@ export function CustomersView() {
 
                 {/* Pets */}
                 <div>
-                  <p className="text-sm font-semibold mb-2">Hayvonlar ({customer.pets?.length || 0})</p>
+                  <p className="text-sm font-semibold mb-2">Bemorlar ({customer.pets?.length || 0})</p>
                   <div className="space-y-2">
                     {customer.pets?.slice(0, 2).map((pet) => (
                       <div key={pet.id} className="flex items-center gap-2 p-2 bg-muted rounded-lg text-sm">
@@ -237,7 +237,7 @@ export function CustomersView() {
                         <div className="flex-1">
                           <p className="font-medium">{pet.name}</p>
                           <p className="text-xs text-muted-foreground">
-                            {pet.breed || pet.species} • {pet.age} yosh
+                            {pet.age} yosh
                           </p>
                         </div>
                       </div>
@@ -246,7 +246,7 @@ export function CustomersView() {
                       <p className="text-xs text-muted-foreground px-2">+{customer.pets.length - 2} boshqa</p>
                     )}
                     {(!customer.pets || customer.pets.length === 0) && (
-                      <p className="text-xs text-muted-foreground italic">Hayvonlar qo'shilmagan</p>
+                      <p className="text-xs text-muted-foreground italic">Bemorlar qo'shilmagan</p>
                     )}
                   </div>
                 </div>

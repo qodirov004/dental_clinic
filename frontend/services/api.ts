@@ -1,6 +1,6 @@
 import axios from "axios"
 
-const API_Base_URL = "https://vettakhirov.pythonanywhere.com/api"
+const API_Base_URL = "http://127.0.0.1:8000/api"
 
 export const api = axios.create({
     baseURL: API_Base_URL,
@@ -58,6 +58,12 @@ export const ClinicAPI = {
     getAnalyticsCharts: (days: number = 30) => api.get(`/clinic/analytics/charts/?days=${days}`),
     getStaffPerformance: () => api.get("/clinic/analytics/staff/"),
     getDoctorStats: (period: string = 'month') => api.get(`/clinic/kpi/doctor_stats/?period=${period}`),
+
+    // Users (Staff)
+    getUsers: () => api.get("/users/users/"),
+    createUser: (data: any) => api.post("/users/users/", data),
+    updateUser: (id: number, data: any) => api.patch(`/users/users/${id}/`, data),
+    deleteUser: (id: number) => api.delete(`/users/users/${id}/`),
 }
 
 export const BillingAPI = {

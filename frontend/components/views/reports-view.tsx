@@ -88,7 +88,7 @@ export function ReportsView() {
         <Card className="border-0 shadow-lg bg-gradient-to-br from-orange-400 to-red-500 text-white overflow-hidden relative group">
           <div className="absolute right-0 top-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16 transition-transform group-hover:scale-110" />
           <CardContent className="pt-8 relative z-10">
-            <p className="text-orange-100 font-medium mb-1">Jami Hayvonlar</p>
+            <p className="text-orange-100 font-medium mb-1">Jami Bemorlar</p>
             <p className="text-4xl font-bold">{stats?.total_pets || 0}</p>
           </CardContent>
         </Card>

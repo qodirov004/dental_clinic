@@ -28,12 +28,12 @@ export function CustomerDialog({ open, onOpenChange, onSuccess, customer }: any)
             setPets([])
         } else {
             setFormData({ name: "", phone: "", address: "" })
-            setPets([{ name: "", species: "it", breed: "" }])
+            setPets([{ name: "", species: "Inson", breed: "", gender: "M" }])
         }
     }, [customer, open])
 
     const handleAddPet = () => {
-        setPets([...pets, { name: "", species: "it", breed: "" }])
+        setPets([...pets, { name: "", species: "Inson", breed: "", gender: "M" }])
     }
 
     const handleRemovePet = (index: number) => {
@@ -60,7 +60,7 @@ export function CustomerDialog({ open, onOpenChange, onSuccess, customer }: any)
                 toast.success("Mijoz ma'lumotlari yangilandi")
             } else {
                 await ClinicAPI.createCustomer(payload)
-                toast.success("Yangi mijoz va hayvonlar qo'shildi")
+                toast.success("Yangi mijoz va bemorlar qo'shildi")
             }
             onSuccess()
             onOpenChange(false)
@@ -111,10 +111,10 @@ export function CustomerDialog({ open, onOpenChange, onSuccess, customer }: any)
                     {!customer && (
                         <div className="space-y-4 pt-4 border-t">
                             <div className="flex items-center justify-between">
-                                <h3 className="text-lg font-semibold text-primary">Hayvonlar</h3>
+                                <h3 className="text-lg font-semibold text-primary">Bemorlar</h3>
                                 <Button type="button" variant="outline" size="sm" onClick={handleAddPet} className="gap-2">
                                     <Plus className="w-4 h-4" />
-                                    Hayvon qo'shish
+                                    Bemor qo'shish
                                 </Button>
                             </div>
 
@@ -134,36 +134,34 @@ export function CustomerDialog({ open, onOpenChange, onSuccess, customer }: any)
                                         )}
                                         <div className="grid grid-cols-2 gap-4">
                                             <div className="space-y-2">
-                                                <Label>Hayvon ismi</Label>
+                                                <Label>Bemor ismi (F.I.O)</Label>
                                                 <Input
                                                     value={pet.name}
                                                     onChange={e => handleUpdatePet(index, "name", e.target.value)}
-                                                    placeholder="Laki"
+                                                    placeholder="Ism-sharifi"
                                                 />
                                             </div>
                                             <div className="space-y-2">
-                                                <Label>Turi</Label>
+                                                <Label>Jinsi</Label>
                                                 <Select
-                                                    value={pet.species}
-                                                    onValueChange={v => handleUpdatePet(index, "species", v)}
+                                                    value={pet.gender}
+                                                    onValueChange={v => handleUpdatePet(index, "gender", v)}
                                                 >
                                                     <SelectTrigger>
-                                                        <SelectValue placeholder="Turi" />
+                                                        <SelectValue placeholder="Tanlang" />
                                                     </SelectTrigger>
                                                     <SelectContent>
-                                                        <SelectItem value="it">It</SelectItem>
-                                                        <SelectItem value="mushuk">Mushuk</SelectItem>
-                                                        <SelectItem value="qush">Qush</SelectItem>
-                                                        <SelectItem value="boshqa">Boshqa</SelectItem>
+                                                        <SelectItem value="M">Erkak</SelectItem>
+                                                        <SelectItem value="F">Ayol</SelectItem>
                                                     </SelectContent>
                                                 </Select>
                                             </div>
                                             <div className="col-span-2 space-y-2">
-                                                <Label>Zoti (Breed)</Label>
+                                                <Label>Tug'ilgan yili / Yoshi</Label>
                                                 <Input
                                                     value={pet.breed}
                                                     onChange={e => handleUpdatePet(index, "breed", e.target.value)}
-                                                    placeholder="Nemis ovcharkasi"
+                                                    placeholder="Masalan: 1990 yoki 34 yosh"
                                                 />
                                             </div>
                                         </div>
